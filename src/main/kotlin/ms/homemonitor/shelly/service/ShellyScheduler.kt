@@ -12,7 +12,7 @@ class ShellyScheduler(
     val log = LoggerFactory.getLogger(javaClass)
 
     @Scheduled(cron = "\${home-monitor.scheduler.shelly.regular}")
-    fun tadoMeasurement() {
+    fun shellyMeasurement() {
         try {
             shellyService.processMeasurement()
         } catch (e: Exception) {
