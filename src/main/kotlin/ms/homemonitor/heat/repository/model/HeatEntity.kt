@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "heath")
+@Table(name = "heat")
 class HeatEntity(
     @Id
     @Column(name = "time", nullable = false, unique = true)
@@ -17,6 +17,9 @@ class HeatEntity(
     @Column(name = "delta_gj", nullable = true)
     var deltaGJ: BigDecimal? =  null,
 
-    @Column(name = "heath_gj", nullable = true)
-    var heatGJ: BigDecimal? =  null
+    @Column(name = "heat_gj", nullable = true)
+    var heatGJ: BigDecimal? =  null,
+
+    @Column(name = "volume_m3", nullable = true)
+    var volumeM3: BigDecimal? = null,
 )

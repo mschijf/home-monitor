@@ -11,14 +11,14 @@ import java.time.LocalDateTime
 @Repository
 interface HeatRepository: JpaRepository<HeatEntity, LocalDateTime>, RepositoryWithTotals {
 
-    @Query(value = "select heath from HeatEntity heath order by heath.time desc limit 1")
+    @Query(value = "select heat from HeatEntity heat order by heat.time desc limit 1")
     fun getLastHeatEntity(): HeatEntity?
 
     fun deleteHeatEntitiesByTimeGreaterThanEqual(dateTime: LocalDateTime)
 
     fun findByTimeBetweenOrderByTime(from: LocalDateTime, until: LocalDateTime): List<HeatEntity>
 
-    @Query(value = "SELECT max(heath_gj)-min(heath_gj) from heath where time >= :from and time <= :end", nativeQuery = true)
+    @Query(value = "SELECT max(heat_gj)-min(heat_gj) from heat where time >= :from and time <= :end", nativeQuery = true)
     override fun getTotalBetweenDates(@Param("from")from: LocalDateTime, @Param("end")end: LocalDateTime): Double
 
 }

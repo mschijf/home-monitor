@@ -9,10 +9,10 @@ import java.time.LocalDateTime
 
 @Repository
 interface ManualHeatCorrectionRepository: JpaRepository<ManualHeatCorrectionEntity, LocalDateTime> {
-    @Query(value = "select heath " +
-            "from ManualHeatCorrectionEntity heath " +
-            "where heath.time between :time1 and :time2 " +
-            "order by heath.time desc limit 1")
+    @Query(value = "select heat " +
+            "from ManualHeatCorrectionEntity heat " +
+            "where heat.time between :time1 and :time2 " +
+            "order by heat.time desc limit 1")
     fun getLastCorrectionBetween(@Param("time1") time1: LocalDateTime,
                                  @Param("time2")time2: LocalDateTime): ManualHeatCorrectionEntity?
 }

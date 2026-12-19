@@ -8,16 +8,16 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Entity
-@Table(name = "manual_heath_correction")
+@Table(name = "manual_heat_correction")
 class ManualHeatCorrectionEntity(
     @Id
     @Column(name = "time", nullable = false, unique = true)
     val time: LocalDateTime = LocalDateTime.now(),
 
-    @Column(name = "heath_gj", nullable = true)
+    @Column(name = "heat_gj", nullable = true)
     var heatGJ: BigDecimal? =  null,
 
-    @Column(name = "heath_gj_beforecorrection", nullable = true)
+    @Column(name = "heat_gj_beforecorrection", nullable = true)
     var heatGJBeforeCorrection: BigDecimal? =  null
 
 )
