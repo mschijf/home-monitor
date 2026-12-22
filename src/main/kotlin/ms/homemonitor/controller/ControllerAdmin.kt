@@ -5,10 +5,8 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import ms.homemonitor.electricity.restclient.HomeWizardElectricityClient
 import ms.homemonitor.electricity.restclient.model.HomeWizardElectricityData
-import ms.homemonitor.heat.restclient.EnecoRestClient
 import ms.homemonitor.heat.restclient.KamstGatewayHeatClient
 import ms.homemonitor.heat.restclient.model.KamstGatewayHeatData
-import ms.homemonitor.heat.service.HeatService
 import ms.homemonitor.shelly.restclient.ShellyClient
 import ms.homemonitor.shelly.restclient.model.ShellyThermometerData
 import ms.homemonitor.smartplug.restclient.TuyaClient
@@ -54,11 +52,9 @@ class ControllerAdmin(
     private val tadoRestClient: TadoClient,
     private val tadoService: TadoService,
     private val shellyRestClient: ShellyClient,
-    private val enecoRestClient: EnecoRestClient,
     private val systemTemperatureClient: SystemTemperatureClient,
     private val dropboxClient: DropboxClient,
     private val systemService: SystemService,
-    private val heatService: HeatService,
     private val tuyaClient: TuyaClient,
     private val weatherApiClient: WeatherApiClient,
     private val pingClient: PingClient,
@@ -145,21 +141,6 @@ class ControllerAdmin(
     fun kamstGatewayHeat(): KamstGatewayHeatData {
         return kamstGatewayHeatClient.getKamstGatewayHeatData()
     }
-
-//    @Tag(name="2. Kamst-IR-Gateway")
-//    @PostMapping("/admin/kamst/process")
-//    @Operation(summary = "reads data and saves it")
-//    fun kamstGatewayProcess() {
-//        return heatService.processMeasurement(true)
-//    }
-
-//    @Tag(name="2. Kamst-IR-Gateway (Mocked)")
-//    @GetMapping("/admin/kamst/mock/read")
-//    @Operation(summary = "get the mocked heat data as if it would come from Kamst (Eneco-stadsverwarming)")
-//    fun kamstGatewayHeatMock(): String {
-//        return kamstGatewayHeatClient.getKamstGatewayHeatDataMock()
-//    }
-
 
     @Tag(name="3a. Tado - authentication")
     @PostMapping("/admin/tado/getAccessDeviceUrl")
