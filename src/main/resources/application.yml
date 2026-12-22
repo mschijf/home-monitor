@@ -41,6 +41,10 @@ home-monitor:
     username: not_for_dev
     password: not_for_dev
 
+  kamst-gateway:
+    heatBaseRestUrl: http://connectix_kamstir.local:82/kamst-ir/api
+#    heatBaseRestUrl: http://localhost:8080/admin/kamst/mock
+
   tado:
     deviceUrl: https://login.tado.com/oauth2/device_authorize
     tokenUrl: https://login.tado.com/oauth2/token
@@ -97,7 +101,8 @@ home-monitor:
     shelly:
       regular: "-"
     heat:
-      updateEnecoStats: "-"
+#      updateEnecoStats: "-"
+      regular: "-"
     weather:
       regular: "-"
     system:

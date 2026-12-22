@@ -5,9 +5,9 @@ import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import ms.homemonitor.electricity.restclient.HomeWizardElectricityClient
 import ms.homemonitor.electricity.restclient.model.HomeWizardElectricityData
-import ms.homemonitor.heat.repository.model.ManualHeatCorrectionModel
 import ms.homemonitor.heat.restclient.EnecoRestClient
-import ms.homemonitor.heat.restclient.model.EnecoConsumption
+import ms.homemonitor.heat.restclient.KamstGatewayHeatClient
+import ms.homemonitor.heat.restclient.model.KamstGatewayHeatData
 import ms.homemonitor.heat.service.HeatService
 import ms.homemonitor.shelly.restclient.ShellyClient
 import ms.homemonitor.shelly.restclient.model.ShellyThermometerData
@@ -63,6 +63,7 @@ class ControllerAdmin(
     private val weatherApiClient: WeatherApiClient,
     private val pingClient: PingClient,
     private val speedTestClient: SpeedTestClient,
+    private val kamstGatewayHeatClient: KamstGatewayHeatClient,
 ) {
 
     private val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
@@ -119,24 +120,46 @@ class ControllerAdmin(
     }
 
 
-    @Tag(name="2. Eneco")
-    @GetMapping("/admin/eneco/current")
-    @Operation(summary = "Be careful using this one." +
-            "It uses Selenium to log in to 'mijneneco'. " +
-            "Using it many times after each other might lead to 'my account'  to be blocked")
-    fun getEnecoData(): List<EnecoConsumption> {
-        return enecoRestClient.getNewDataFromEneco(LocalDate.now())
+//    @Tag(name="2. Eneco")
+//    @GetMapping("/admin/eneco/current")
+//    @Operation(summary = "Be careful using this one." +
+//            "It uses Selenium to log in to 'mijneneco'. " +
+//            "Using it many times after each other might lead to 'my account'  to be blocked")
+//    fun getEnecoData(): List<EnecoConsumption> {
+//        return enecoRestClient.getNewDataFromEneco(LocalDate.now())
+//    }
+//
+//    @Tag(name="2. Eneco")
+//    @PostMapping("/admin/eneco/correction")
+//    @Operation(summary = "Set a manual measurement/correction")
+//    fun setManualEnecoMeasurement(@RequestBody manualStanding: ManualHeatCorrectionModel) {
+//        val resultOk = heatService.setManualCorrection(manualStanding)
+//        if (!resultOk) {
+//            throw ResponseStatusException(HttpStatus.BAD_REQUEST)
+//        }
+//    }
+
+    @Tag(name="2. Kamst-IR-Gateway")
+    @GetMapping("/admin/kamst/current")
+    @Operation(summary = "get the current heat data from Kamst (Eneco-stadsverwarming)")
+    fun kamstGatewayHeat(): KamstGatewayHeatData {
+        return kamstGatewayHeatClient.getKamstGatewayHeatData()
     }
 
-    @Tag(name="2. Eneco")
-    @PostMapping("/admin/eneco/correction")
-    @Operation(summary = "Set a manual measurement/correction")
-    fun setManualEnecoMeasurement(@RequestBody manualStanding: ManualHeatCorrectionModel) {
-        val resultOk = heatService.setManualCorrection(manualStanding)
-        if (!resultOk) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST)
-        }
-    }
+//    @Tag(name="2. Kamst-IR-Gateway")
+//    @PostMapping("/admin/kamst/process")
+//    @Operation(summary = "reads data and saves it")
+//    fun kamstGatewayProcess() {
+//        return heatService.processMeasurement(true)
+//    }
+
+//    @Tag(name="2. Kamst-IR-Gateway (Mocked)")
+//    @GetMapping("/admin/kamst/mock/read")
+//    @Operation(summary = "get the mocked heat data as if it would come from Kamst (Eneco-stadsverwarming)")
+//    fun kamstGatewayHeatMock(): String {
+//        return kamstGatewayHeatClient.getKamstGatewayHeatDataMock()
+//    }
+
 
     @Tag(name="3a. Tado - authentication")
     @PostMapping("/admin/tado/getAccessDeviceUrl")
