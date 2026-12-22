@@ -42,8 +42,8 @@ class Scheduler(
     //-----------------------------------------------------------------------------------------------------------------
     // Heat
     //-----------------------------------------------------------------------------------------------------------------
-    @Scheduled(cron = "\${home-monitor.scheduler.heat.updateEnecoStats}")
-    fun updateEnecoStatistics()  = runSafely { heatService.processMeaurement() }
+    @Scheduled(cron = "\${home-monitor.scheduler.heat.regular}")
+    fun heatMeasurement()  = runSafely { heatService.processMeasurement(persistentStore = true) }
 
     //-----------------------------------------------------------------------------------------------------------------
     // Shelly

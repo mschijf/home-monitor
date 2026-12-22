@@ -63,6 +63,7 @@ home-monitor:
       cleanup: 0 1 0 * * *
     heat:
 #      updateEnecoStats: 0 0 1-23/2 * * *
+      regular: 0 5/15 * * * *
     shelly:
       regular: 0 0/5 * * * *
     weather:
