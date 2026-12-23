@@ -8,13 +8,12 @@ import ms.homemonitor.tado.restclient.model.TadoDeviceAuthorization
 import ms.homemonitor.tado.restclient.model.TadoOAuth
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpEntity
-import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
+import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
-import org.springframework.web.client.RestTemplate
+import org.springframework.web.client.RestClient
 import java.time.LocalDateTime
 
 
@@ -46,7 +45,11 @@ class TadoAccessToken(
     private val tadoTokenRepository: TadoTokenRepository
 ) {
 
-    private val restTemplate = RestTemplate()
+    private val restClient = RestClient.builder()
+        .requestFactory(SimpleClientHttpRequestFactory())
+        .build()
+
+
     private val log = LoggerFactory.getLogger(TadoAccessToken::class.java)
 
     private var deviceAuthorization: TadoDeviceAuthorization? = null
@@ -54,9 +57,19 @@ class TadoAccessToken(
     private var expiresAt: LocalDateTime = LocalDateTime.now().minusDays(1)
 
 
-    private fun <T>postForObject(deviceUrl: String, httpEntity: HttpEntity<Any?>, responseType: Class<T>): T? {
+    private fun <T>postForObject(deviceUrl: String, bodyMap: MultiValueMap<String, String>, responseType: Class<T>): T {
         measurement.increaseCounter("tado.post")
-        return restTemplate.postForObject(deviceUrl, httpEntity, responseType)
+
+        val response = restClient
+            .post()
+            .uri(deviceUrl)
+            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+            .accept(MediaType.APPLICATION_JSON)
+            .body(bodyMap)
+            .retrieve()
+            .body(responseType)
+            ?: throw IllegalStateException("Error with Tado authentication")
+        return response
     }
 
 
@@ -100,11 +113,8 @@ class TadoAccessToken(
         bodyMap.add("client_id", clientId)
         bodyMap.add("scope", "offline_access")
 
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_FORM_URLENCODED
-        headers.accept = listOf( MediaType.APPLICATION_JSON)
 
-        deviceAuthorization = postForObject(deviceUrl, HttpEntity(bodyMap, headers), TadoDeviceAuthorization::class.java)
+        deviceAuthorization = postForObject(deviceUrl, bodyMap, TadoDeviceAuthorization::class.java)
 
         return deviceAuthorization
     }
@@ -121,11 +131,7 @@ class TadoAccessToken(
     }
 
     private fun resetAccessTokenObject(bodyMap: MultiValueMap<String, String>) {
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_FORM_URLENCODED
-        headers.accept = listOf( MediaType.APPLICATION_JSON)
-
-        accessTokenObject = postForObject(tokenUrl, HttpEntity(bodyMap, headers), TadoOAuth::class.java)
+        accessTokenObject = postForObject(tokenUrl, bodyMap, TadoOAuth::class.java)
         expiresAt = LocalDateTime.now().plusSeconds(accessTokenObject!!.expiresIn.toLong())
 
         storeToken(accessTokenObject)

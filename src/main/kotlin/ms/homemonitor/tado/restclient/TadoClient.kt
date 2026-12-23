@@ -2,16 +2,17 @@ package ms.homemonitor.tado.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
-import ms.homemonitor.shared.tools.rest.getForEntityWithHeader
 import ms.homemonitor.tado.restclient.model.*
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestTemplate
+import org.springframework.web.client.RestClient
+import org.springframework.web.client.toEntity
 import java.time.LocalDate
 
 
@@ -25,35 +26,44 @@ class TadoClient(
     private val measurement: MicroMeterMeasurement,
     @Value("\${home-monitor.tado.baseRestUrl}") private val baseRestUrl: String) {
 
-    private val restTemplate = RestTemplate()
+    private val restClient = RestClient.builder()
+        .requestFactory(SimpleClientHttpRequestFactory())
+        .build()
+
     private var homeId: Int = -1
     private var zoneInfoCache = emptyMap<Int, TadoZone>()
 
     private val log = LoggerFactory.getLogger(javaClass)
 
-    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, httpEntity: HttpEntity<Any?>): ResponseEntity<T> {
+    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, accessToken: String): ResponseEntity<T> {
+
+        val headers = HttpHeaders()
+        headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = false))
+
         measurement.increaseCounter("tado.get")
-        return restTemplate.getForEntityWithHeader<T>(endPoint, httpEntity)
+        val response = restClient
+            .get()
+            .uri(endPoint)
+            .accept(MediaType.APPLICATION_JSON)
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+            .headers{ h -> h.addAll(headers)}
+            .retrieve()
+            .toEntity<T>()
+        return response
     }
 
     private inline fun <reified T : Any>getTadoObjectViaRest(endPoint: String): T  {
-        val headers = HttpHeaders()
-        headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = false))
-        var response = getForEntityWithHeader<T>(endPoint, HttpEntity<Any?>(headers))
+        var response = getForEntityWithHeader<T>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = false))
         if (response.statusCode == HttpStatus.UNAUTHORIZED) {
-            headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = true))
-            response = getForEntityWithHeader<T>(endPoint, HttpEntity<Any?>(headers))
+            response = getForEntityWithHeader<T>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = true))
         }
         return response.body ?: throw HomeMonitorException(response.toString(), NullPointerException())
     }
 
     private fun getTadoResponseAsStringViaRest(endPoint: String): String  {
-        val headers = HttpHeaders()
-        headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = false))
-        var response = getForEntityWithHeader<String>(endPoint, HttpEntity<Any?>(headers))
+        var response = getForEntityWithHeader<String>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = false))
         if (response.statusCode == HttpStatus.UNAUTHORIZED) {
-            headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = true))
-            response = getForEntityWithHeader<String>(endPoint, HttpEntity<Any?>(headers))
+            response = getForEntityWithHeader<String>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = true))
         }
         return response.body!!
     }
