@@ -29,11 +29,7 @@ class SpeedTestClient(
     private fun defineObjectMapper(): ObjectMapper =
         jsonMapper {
             disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         }
-//    private fun defineObjectMapper(): ObjectMapper {
-//        val objectMapper = JsonMapper.builder().build()//jacksonObjectMapper()
-//        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-//        return objectMapper
-//    }
 
 }
