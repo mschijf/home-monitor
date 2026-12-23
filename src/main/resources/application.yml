@@ -39,12 +39,6 @@ home-monitor:
     waterBaseRestUrl: http://watermeter-1990B4.local/api/v1
     initialWaterValue: 799.017
 
-  eneco:
-    initialDate: 2024-01-01T00:00:00
-    initialHeatValue: 196.196
-    username: not_for_dev
-    password: not_for_dev
-
   kamst-gateway:
     heatBaseRestUrl: http://connectix_kamstir.local:82/kamst-ir/api
 #    heatBaseRestUrl: http://localhost:8080/admin/kamst/mock
@@ -106,7 +100,6 @@ home-monitor:
     shelly:
       regular: "-"
     heat:
-#      updateEnecoStats: "-"
       regular: "-"
     weather:
       regular: "-"

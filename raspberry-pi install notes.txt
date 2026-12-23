@@ -168,10 +168,6 @@ home-monitor:
     username: home-monitor-app
     password: see 1password
 
-  eneco:
-    username: mschijf@icloud.com
-    password: see 1password
-
   shelly:
     deviceId: see 1password
     authorizationKey: see 1password

@@ -75,7 +75,7 @@ class HomeWizardWaterService(
 
         val sessions = buildSessions(flows)
 
-        // Eneco stores heat per hour; time = start of the hour (e.g. 07:00 covers 07:00–08:00)
+        // Eneco stored heat per hour; time = start of the hour (e.g. 07:00 covers 07:00–08:00)
         val heatRecords = heatRepository.findByTimeBetweenOrderByTime(from, until)
 
         return sessions.map { session ->
