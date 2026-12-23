@@ -27,8 +27,9 @@ class ControllerSummary(
     fun getWaterSummary(): YearSummary {
         return homeWizardWaterService.getWaterYearSummary()
     }
-    @Tag(name="Eneco")
-    @GetMapping("/eneco/summary")
+
+    @Tag(name="Heat")
+    @GetMapping("/heat/summary")
     fun getHeatSummary(): YearSummary {
         return heatService.getYearSummary()
     }

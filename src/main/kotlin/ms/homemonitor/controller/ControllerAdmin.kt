@@ -116,28 +116,9 @@ class ControllerAdmin(
     }
 
 
-//    @Tag(name="2. Eneco")
-//    @GetMapping("/admin/eneco/current")
-//    @Operation(summary = "Be careful using this one." +
-//            "It uses Selenium to log in to 'mijneneco'. " +
-//            "Using it many times after each other might lead to 'my account'  to be blocked")
-//    fun getEnecoData(): List<EnecoConsumption> {
-//        return enecoRestClient.getNewDataFromEneco(LocalDate.now())
-//    }
-//
-//    @Tag(name="2. Eneco")
-//    @PostMapping("/admin/eneco/correction")
-//    @Operation(summary = "Set a manual measurement/correction")
-//    fun setManualEnecoMeasurement(@RequestBody manualStanding: ManualHeatCorrectionModel) {
-//        val resultOk = heatService.setManualCorrection(manualStanding)
-//        if (!resultOk) {
-//            throw ResponseStatusException(HttpStatus.BAD_REQUEST)
-//        }
-//    }
-
     @Tag(name="2. Kamst-IR-Gateway")
     @GetMapping("/admin/kamst/current")
-    @Operation(summary = "get the current heat data from Kamst (Eneco-stadsverwarming)")
+    @Operation(summary = "get the current heat data from Kamst (Stadsverwarming)")
     fun kamstGatewayHeat(): KamstGatewayHeatData {
         return kamstGatewayHeatClient.getKamstGatewayHeatData()
     }
