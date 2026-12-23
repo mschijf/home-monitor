@@ -9,7 +9,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.toEntity
@@ -22,13 +21,10 @@ import java.time.LocalDate
 
 @Service
 class TadoClient(
+    private val restClient: RestClient,
     private val tadoAccessToken: TadoAccessToken,
     private val measurement: MicroMeterMeasurement,
     @Value("\${home-monitor.tado.baseRestUrl}") private val baseRestUrl: String) {
-
-    private val restClient = RestClient.builder()
-        .requestFactory(SimpleClientHttpRequestFactory())
-        .build()
 
     private var homeId: Int = -1
     private var zoneInfoCache = emptyMap<Int, TadoZone>()
