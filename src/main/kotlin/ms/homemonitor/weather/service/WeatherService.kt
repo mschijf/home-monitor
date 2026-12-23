@@ -1,6 +1,5 @@
 package ms.homemonitor.weather.service
 
-import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.weather.repository.WeatherConditionRepository
 import ms.homemonitor.weather.repository.WeatherRepository
 import ms.homemonitor.weather.repository.model.WeatherConditionEntity
@@ -8,8 +7,6 @@ import ms.homemonitor.weather.repository.model.WeatherEntity
 import ms.homemonitor.weather.restclient.WeatherApiClient
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
-import org.springframework.web.client.ResourceAccessException
-import java.net.SocketException
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -54,12 +51,8 @@ class WeatherService(
                     uv = weatherResponse.current.uv
                 )
             )
-        } catch (rae: ResourceAccessException) {
-            log.warn("Ignored fetching weatherdata - Resource access exception:", rae)
-        } catch (se: SocketException) {
-            log.warn("Ignored fetching weatherdata - Socket exception:", se)
-        } catch (e: Exception) {
-            throw HomeMonitorException("Error while processing Weather data", e)
+        } catch (_: Exception) {
+            log.warn("Ignored fetching weatherdata - Some error occured:")
         }
     }
 }
