@@ -5,13 +5,12 @@ import ms.homemonitor.shared.tools.TimedCache
 import ms.homemonitor.smartplug.restclient.model.TuyaAuthResponse
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
-import org.springframework.util.LinkedMultiValueMap
-import org.springframework.util.MultiValueMap
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.toEntity
 import java.time.Instant
@@ -38,13 +37,14 @@ class TuyaBodyMap(
     private val cachedAccessToken = TimedCache<String>()
 
 
-    fun getBodyMapForQuery(url: String): MultiValueMap<String, String> {
+    fun getBodyMapForQuery(url: String): HttpHeaders {
         return getBody(url, useAccessToken = true)
     }
 
-    private fun getBody(url: String, useAccessToken: Boolean): MultiValueMap<String, String> {
+    private fun getBody(url: String, useAccessToken: Boolean): HttpHeaders {
         val tuyaTime= Instant.now().epochSecond * 1000
-        val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
+//        val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
+        val bodyMap = HttpHeaders()
         bodyMap.add("sign_method", "HMAC-SHA256")
         bodyMap.add("client_id", clientId)
         bodyMap.add("t", tuyaTime.toString())
@@ -60,7 +60,7 @@ class TuyaBodyMap(
         return bodyMap
     }
 
-    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: MultiValueMap<String, String>): ResponseEntity<T> {
+    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: HttpHeaders): ResponseEntity<T> {
 
         val response = restClient
             .get()

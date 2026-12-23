@@ -57,7 +57,7 @@ class TadoAccessToken(
     private var expiresAt: LocalDateTime = LocalDateTime.now().minusDays(1)
 
 
-    private fun <T>postForObject(deviceUrl: String, bodyMap: MultiValueMap<String, String>, responseType: Class<T>): T {
+    private fun <T: Any> postForObject(deviceUrl: String, bodyMap: MultiValueMap<String, String>, responseType: Class<T>): T {
         measurement.increaseCounter("tado.post")
 
         val response = restClient

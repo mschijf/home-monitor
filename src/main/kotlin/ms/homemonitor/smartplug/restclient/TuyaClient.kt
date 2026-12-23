@@ -7,11 +7,11 @@ import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterData
 import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterDataResponse
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
-import org.springframework.util.MultiValueMap
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.toEntity
 import java.time.LocalDateTime
@@ -34,7 +34,7 @@ class TuyaClient(
     private val log = LoggerFactory.getLogger(TuyaClient::class.java)
 
 
-    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: MultiValueMap<String, String>): ResponseEntity<T> {
+    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: HttpHeaders): ResponseEntity<T> {
 
         val response = restClient
             .get()
