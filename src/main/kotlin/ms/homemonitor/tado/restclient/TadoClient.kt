@@ -37,16 +37,12 @@ class TadoClient(
 
     private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, accessToken: String): ResponseEntity<T> {
 
-        val headers = HttpHeaders()
-        headers.setBearerAuth(tadoAccessToken.getTadoAccessToken(refresh = false))
-
         measurement.increaseCounter("tado.get")
         val response = restClient
             .get()
             .uri(endPoint)
             .accept(MediaType.APPLICATION_JSON)
             .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
-            .headers{ h -> h.addAll(headers)}
             .retrieve()
             .toEntity<T>()
         return response
