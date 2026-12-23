@@ -9,7 +9,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.toEntity
@@ -24,14 +23,11 @@ import javax.crypto.spec.SecretKeySpec
 
 @Service
 class TuyaBodyMap(
+    private val restClient: RestClient,
     @param:Value("\${home-monitor.tuya.clientId}") private val clientId: String,
     @param:Value("\${home-monitor.tuya.secret}") private val secret: String,
     @param:Value("\${home-monitor.tuya.baseUrl}") private val baseUrl: String
 ) {
-
-    private val restClient = RestClient.builder()
-        .requestFactory(SimpleClientHttpRequestFactory())
-        .build()
 
     private val log = LoggerFactory.getLogger(TuyaClient::class.java)
     private val cachedAccessToken = TimedCache<String>()

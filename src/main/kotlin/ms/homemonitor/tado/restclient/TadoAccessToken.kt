@@ -9,7 +9,6 @@ import ms.homemonitor.tado.restclient.model.TadoOAuth
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
@@ -38,16 +37,13 @@ import java.time.LocalDateTime
 
 @Service
 class TadoAccessToken(
+    private val restClient: RestClient,
     @Value("\${home-monitor.tado.deviceUrl}") private val deviceUrl: String,
     @Value("\${home-monitor.tado.tokenUrl}") private val tokenUrl: String,
     @Value("\${home-monitor.tado.clientId}") private val clientId: String,
     private val measurement: MicroMeterMeasurement,
     private val tadoTokenRepository: TadoTokenRepository
 ) {
-
-    private val restClient = RestClient.builder()
-        .requestFactory(SimpleClientHttpRequestFactory())
-        .build()
 
 
     private val log = LoggerFactory.getLogger(TadoAccessToken::class.java)

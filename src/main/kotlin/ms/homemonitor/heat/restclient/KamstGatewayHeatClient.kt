@@ -3,7 +3,6 @@ package ms.homemonitor.heat.restclient
 import ms.homemonitor.heat.restclient.model.KamstGatewayHeatData
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
-import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
@@ -11,13 +10,9 @@ import org.springframework.web.client.body
 
 @Service
 class KamstGatewayHeatClient(
+    private val restClient: RestClient,
     @Value("\${home-monitor.kamst-gateway.heatBaseRestUrl}") private val heatBaseRestUrl: String,
     ) {
-
-    private val restClient = RestClient.builder()
-        .requestFactory(SimpleClientHttpRequestFactory())
-        .build()
-
 
     fun getKamstGatewayHeatData(): KamstGatewayHeatData {
         val response = restClient
