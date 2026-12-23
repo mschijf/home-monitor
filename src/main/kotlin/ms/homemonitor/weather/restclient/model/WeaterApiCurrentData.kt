@@ -46,10 +46,10 @@ data class CurrentData(
     val uv: Double,
     val gust_mph: Double,
     val gust_kph: Double,
-    val short_rad: Double,
-    val diff_rad: Double,
-    val dni: Double,
-    val gti: Double
+    val short_rad: Double?,
+    val diff_rad: Double?,
+    val dni: Double?,
+    val gti: Double?
 )
 
 data class ConditionData(
