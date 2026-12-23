@@ -10,7 +10,7 @@ data class ShellyThermometerData(
 
     @JsonProperty(value = "isOk")
     @JsonAlias("isOk")
-    val isOk : Boolean,
+    val isOk : Boolean=true,
 
     @JsonProperty(value = "data")
     @JsonAlias("data")
