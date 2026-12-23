@@ -2,6 +2,7 @@ package ms.homemonitor.heat.restclient
 
 import ms.homemonitor.heat.restclient.model.KamstGatewayHeatData
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.MediaType
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
@@ -22,6 +23,7 @@ class KamstGatewayHeatClient(
         val response = restClient
             .get()
             .uri("${heatBaseRestUrl}/read")
+            .accept(MediaType.APPLICATION_JSON)
             .retrieve()
             .body<KamstGatewayHeatData>()
             ?: throw IllegalStateException("Could not get data from Kamst IR Gateway (Heat). - response is null")

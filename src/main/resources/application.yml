@@ -16,6 +16,10 @@ spring:
     enabled: true
     baselineOnMigrate: true
     baseline-version: 0
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-unknown-properties: false
 
 springdoc:
   api-docs:
@@ -64,7 +68,8 @@ home-monitor:
   weatherapi:
     baseRestUrl: https://api.weatherapi.com/
     location: Nieuwegein
-    apiKey: not_for_dev
+    apiKey: 94d70e643bbc4349a8c64819262701
+#  apiKey: not_for_dev
 
   system:
     cpuTemperatureCmd: cat ${home-monitor.mock-location}/sys_class_thermal_thermal_zone0_temp
