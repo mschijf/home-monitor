@@ -2,16 +2,18 @@ package ms.homemonitor.smartplug.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.TimedCache
-import ms.homemonitor.shared.tools.rest.getForEntityWithHeader
 import ms.homemonitor.smartplug.restclient.model.TuyaAuthResponse
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpEntity
 import org.springframework.http.HttpMethod
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
-import org.springframework.web.client.RestTemplate
+import org.springframework.web.client.RestClient
+import org.springframework.web.client.toEntity
 import java.time.Instant
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -28,7 +30,10 @@ class TuyaBodyMap(
     @param:Value("\${home-monitor.tuya.baseUrl}") private val baseUrl: String
 ) {
 
-    private val restTemplate = RestTemplate()
+    private val restClient = RestClient.builder()
+        .requestFactory(SimpleClientHttpRequestFactory())
+        .build()
+
     private val log = LoggerFactory.getLogger(TuyaClient::class.java)
     private val cachedAccessToken = TimedCache<String>()
 
@@ -55,6 +60,18 @@ class TuyaBodyMap(
         return bodyMap
     }
 
+    private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: MultiValueMap<String, String>): ResponseEntity<T> {
+
+        val response = restClient
+            .get()
+            .uri(endPoint)
+            .accept(MediaType.APPLICATION_JSON)
+            .headers{ h -> h.addAll(bodyMap)}
+            .retrieve()
+            .toEntity<T>()
+        return response
+    }
+
     private fun getTuyaAccessToken(): String {
         val accessToken = cachedAccessToken.get()
         if (accessToken != null)
@@ -65,7 +82,8 @@ class TuyaBodyMap(
 
         try {
             val deviceUrl = baseUrl + url
-            val response = restTemplate.getForEntityWithHeader<TuyaAuthResponse>(deviceUrl, HttpEntity(bodyMap))
+//            val response = restTemplate.getForEntityWithHeader<TuyaAuthResponse>(deviceUrl, HttpEntity(bodyMap))
+            val response = getForEntityWithHeader<TuyaAuthResponse>(deviceUrl, bodyMap)
             val authenticationDetails = response.body?.result?:throw Exception("empty body or result")
             cachedAccessToken.put(authenticationDetails.accessToken, authenticationDetails.expireTime-10)
             return authenticationDetails.accessToken
