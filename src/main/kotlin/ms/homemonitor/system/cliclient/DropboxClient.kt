@@ -46,7 +46,7 @@ class DropboxClient(
 
     fun deleteFile(fileName: String) {
         try {
-            commandExecutor.execCommand("$${systemProperties.dropbox.dropboxUploader} delete ${systemProperties.dropbox.root}/$fileName")
+            commandExecutor.execCommand("${systemProperties.dropbox.dropboxUploader} delete ${systemProperties.dropbox.root}/$fileName")
             log.debug("Removing from dropbox ${systemProperties.dropbox.root}/$fileName")
         } catch (e: Exception) {
             log.error("Couldn't remove file with filename $fileName, caused by ${e.message}")
