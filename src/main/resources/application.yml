@@ -35,13 +35,15 @@ home-monitor:
   mock-location: ./mock
 
   homewizard:
-    electricityBaseRestUrl: http://p1meter-0F9760.local/api/v1
-    waterBaseRestUrl: http://watermeter-1990B4.local/api/v1
-    initialWaterValue: 799.017
+    electricity:
+      baseRestUrl: http://p1meter-0F9760.local/api/v1
+    water:
+      baseRestUrl: http://watermeter-1990B4.local/api/v1
+      initialWaterValue: 799.017
 
   kamst-gateway:
-    heatBaseRestUrl: http://connectix_kamstir.local:82/kamst-ir/api
-#    heatBaseRestUrl: http://localhost:8080/admin/kamst/mock
+    baseRestUrl: http://connectix_kamstir.local:82/kamst-ir/api
+#    baseRestUrl: http://localhost:8080/admin/kamst/mock
 
   tado:
     deviceUrl: https://login.tado.com/oauth2/device_authorize
@@ -52,18 +54,17 @@ home-monitor:
   tuya:
     clientId: not_for_dev
     secret: not_for_dev
-    baseUrl: https://openapi.tuyaeu.com
+    baseRestUrl: https://openapi.tuyaeu.com
 
   shelly:
-    thermometerBaseRestUrl: https://shelly-189-eu.shelly.cloud/device/
+    baseRestUrl: https://shelly-189-eu.shelly.cloud/device/
     deviceId: not_for_dev
     authorizationKey: not_for_dev
 
   weatherapi:
     baseRestUrl: https://api.weatherapi.com/
     location: Nieuwegein
-    apiKey: 94d70e643bbc4349a8c64819262701
-#  apiKey: not_for_dev
+    apiKey: not_for_dev
 
   system:
     cpuTemperatureCmd: cat ${home-monitor.mock-location}/sys_class_thermal_thermal_zone0_temp

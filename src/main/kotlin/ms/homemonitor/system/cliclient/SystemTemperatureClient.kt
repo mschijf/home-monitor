@@ -1,16 +1,15 @@
 package ms.homemonitor.system.cliclient
 
-import ms.homemonitor.system.cliclient.model.SystemTemperatureModel
 import ms.homemonitor.shared.tools.commandline.CommandExecutor
+import ms.homemonitor.system.SystemProperties
+import ms.homemonitor.system.cliclient.model.SystemTemperatureModel
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 
 @Service
 class SystemTemperatureClient(
     private val commandExecutor: CommandExecutor,
-    @Value("\${home-monitor.system.cpuTemperatureCmd}") private val cpuTemperatureCmd: String,
-    @Value("\${home-monitor.system.gpuTemperatureCmd}") private val gpuTemperatureCmd: String,
+    private val systemProperties: SystemProperties,
 ) {
 
     private val log = LoggerFactory.getLogger(SystemTemperatureClient::class.java)
@@ -25,7 +24,7 @@ class SystemTemperatureClient(
     private fun getCPUTemperature(): Double {
         return try {
             commandExecutor
-                .execCommand(cpuTemperatureCmd)
+                .execCommand(systemProperties.cpuTemperatureCmd)
                 .first()
                 .toDouble() / 1000.0
         } catch (e: Exception) {
@@ -36,7 +35,7 @@ class SystemTemperatureClient(
 
     private fun getGPUTemperature(): Double {
         return try {
-            return commandExecutor.execCommand(gpuTemperatureCmd)
+            return commandExecutor.execCommand(systemProperties.gpuTemperatureCmd)
                 .first()
                 .substringAfter("temp=")
                 .substringBefore("'C")

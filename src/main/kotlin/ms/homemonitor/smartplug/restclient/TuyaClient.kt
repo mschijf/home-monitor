@@ -1,12 +1,12 @@
 package ms.homemonitor.smartplug.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.smartplug.TuyaProperties
 import ms.homemonitor.smartplug.restclient.model.TuyaDataDetail
 import ms.homemonitor.smartplug.restclient.model.TuyaDataResponse
 import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterData
 import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterDataResponse
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -23,7 +23,7 @@ import java.time.ZoneId
 @Service
 class TuyaClient(
     private val restClient: RestClient,
-    @param:Value("\${home-monitor.tuya.baseUrl}") private val baseUrl: String,
+    private val tuyaProperties: TuyaProperties,
     private val tuyaBodyMap: TuyaBodyMap
 ) {
 
@@ -52,8 +52,7 @@ class TuyaClient(
         val bodyMap = tuyaBodyMap.getBodyMapForQuery(url)
 
         try {
-
-            val deviceUrl = baseUrl + url
+            val deviceUrl = tuyaProperties.baseRestUrl + url
 //            val dataResponse = restTemplate.getTuyaForEntityWithHeader<TuyaDataResponse>(deviceUrl, HttpEntity(bodyMap))
             val dataResponse = getForEntityWithHeader<TuyaDataResponse>(deviceUrl, bodyMap)
             if (dataResponse.body?.success?:false) {
@@ -76,8 +75,7 @@ class TuyaClient(
         val bodyMap = tuyaBodyMap.getBodyMapForQuery(url)
 
         try {
-
-            val deviceUrl = baseUrl + url
+            val deviceUrl = tuyaProperties.baseRestUrl + url
 //            val dataResponse = restTemplate.getTuyaForEntityWithHeader<TuyaDeviceMasterDataResponse>(deviceUrl, HttpEntity(bodyMap))
             val dataResponse = getForEntityWithHeader<TuyaDeviceMasterDataResponse>(deviceUrl, bodyMap)
             if (dataResponse.body?.success?:false) {

@@ -1,4 +1,4 @@
-package ms.homemonitor
+package ms.homemonitor.config
 
 import ms.homemonitor.shared.admin.repository.AdminRepositoryTool
 import ms.homemonitor.shared.admin.repository.model.AdminKey

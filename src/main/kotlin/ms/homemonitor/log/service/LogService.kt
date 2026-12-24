@@ -3,27 +3,27 @@ package ms.homemonitor.log.service
 import ms.homemonitor.log.service.model.LogLine
 import ms.homemonitor.shared.tools.splitByCondition
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 @Service
-class LogService(@Value("\${home-monitor.log.location}") private val logFile: String) {
+class LogService (
+    private val logProperties: LogProperties) {
 
     private val log = LoggerFactory.getLogger(LogService::class.java)
 
     fun getLogs(): List<LogLine> {
-        val file = File(logFile)
+        val file = File(logProperties.location)
         val list = if (file.exists() && file.length() > 0) {
             file
                 .readLines()
                 .splitByCondition { it.startsWithTime() }
                 .filter { it.isNotEmpty() }
-                .map { LogLine.Companion.of(it.joinToString("\n")) }
+                .map { LogLine.of(it.joinToString("\n")) }
         } else {
-            log.info("Cannot read from $logFile")
+            log.info("Cannot read from ${logProperties.location}")
             emptyList()
         }
         return list

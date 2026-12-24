@@ -1,16 +1,16 @@
 package ms.homemonitor.system.cliclient
 
 import ms.homemonitor.shared.tools.commandline.CommandExecutor
+import ms.homemonitor.system.SystemProperties
 import ms.homemonitor.system.cliclient.model.PingDataModel
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
 @Service
 class PingClient(
     private val commandExecutor: CommandExecutor,
-    @Value("\${home-monitor.system.ping}") private val pingCmd: String
+    private val systemProperties: SystemProperties,
 ) {
 
     private val log = LoggerFactory.getLogger(PingClient::class.java)
@@ -18,7 +18,7 @@ class PingClient(
     fun getPingData(): PingDataModel {
         val runTime = LocalDateTime.now()
         try {
-            val pingOutput = commandExecutor.execCommand(pingCmd)
+            val pingOutput = commandExecutor.execCommand(systemProperties.ping)
             return pingOutput.toPingDataModel(runTime)
         } catch (e: Exception) {
             log.error("Ping command failed, caused by ${e.message}")

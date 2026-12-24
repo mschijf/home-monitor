@@ -1,17 +1,16 @@
 package ms.homemonitor.system.cliclient
 
 import ms.homemonitor.shared.tools.commandline.CommandExecutor
+import ms.homemonitor.system.SystemProperties
 import ms.homemonitor.system.cliclient.model.BackupDataModel
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
 @Service
 class BackupClient(
     private val commandExecutor: CommandExecutor,
-    @Value("\${home-monitor.system.backup.script}") private val backupScript: String
-) {
+    private val systemProperties: SystemProperties) {
 
     private val log = LoggerFactory.getLogger(BackupClient::class.java)
 
@@ -19,7 +18,7 @@ class BackupClient(
         val backupTime = LocalDateTime.now()
         try {
             log.debug("Starting backup")
-            val backupOutput = commandExecutor.execCommand(backupScript)
+            val backupOutput = commandExecutor.execCommand(systemProperties.backup.script)
             val backupOutputParts = backupOutput.first().trim().split("\\s+".toRegex())
             val backupFileName = backupOutputParts[0]
             val backupSize = backupOutputParts[1]
