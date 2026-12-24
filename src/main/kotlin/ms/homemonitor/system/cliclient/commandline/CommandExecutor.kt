@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.tools.commandline
+package ms.homemonitor.system.cliclient.commandline
 
 import org.springframework.stereotype.Service
 import java.io.BufferedReader
