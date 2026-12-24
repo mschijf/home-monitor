@@ -2,12 +2,12 @@ package ms.homemonitor.tado.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.tado.TadoProperties
 import ms.homemonitor.tado.repository.TadoTokenRepository
 import ms.homemonitor.tado.repository.model.TadoTokenEntity
 import ms.homemonitor.tado.restclient.model.TadoDeviceAuthorization
 import ms.homemonitor.tado.restclient.model.TadoOAuth
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
@@ -38,9 +38,7 @@ import java.time.LocalDateTime
 @Service
 class TadoAccessToken(
     private val restClient: RestClient,
-    @Value("\${home-monitor.tado.deviceUrl}") private val deviceUrl: String,
-    @Value("\${home-monitor.tado.tokenUrl}") private val tokenUrl: String,
-    @Value("\${home-monitor.tado.clientId}") private val clientId: String,
+    private val tadoProperties: TadoProperties,
     private val measurement: MicroMeterMeasurement,
     private val tadoTokenRepository: TadoTokenRepository
 ) {
@@ -82,7 +80,7 @@ class TadoAccessToken(
 
     private fun newTadoGetTokensUsingRefreshToken(refreshToken: String): TadoOAuth? {
         val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
-        bodyMap.add("client_id", clientId)
+        bodyMap.add("client_id", tadoProperties.clientId)
         bodyMap.add("grant_type", "refresh_token")
         bodyMap.add("refresh_token", refreshToken)
 
@@ -106,18 +104,18 @@ class TadoAccessToken(
 
     fun newTadoAccessDeviceAuthorization(): Any? {
         val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
-        bodyMap.add("client_id", clientId)
+        bodyMap.add("client_id", tadoProperties.clientId)
         bodyMap.add("scope", "offline_access")
 
 
-        deviceAuthorization = postForObject(deviceUrl, bodyMap, TadoDeviceAuthorization::class.java)
+        deviceAuthorization = postForObject(tadoProperties.deviceUrl, bodyMap, TadoDeviceAuthorization::class.java)
 
         return deviceAuthorization
     }
 
     fun confirmNewTadoAccessDeviceAuthorization(): TadoOAuth? {
         val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
-        bodyMap.add("client_id", clientId)
+        bodyMap.add("client_id", tadoProperties.clientId)
         bodyMap.add("device_code", deviceAuthorization!!.deviceCode)
         bodyMap.add("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
 
@@ -127,7 +125,7 @@ class TadoAccessToken(
     }
 
     private fun resetAccessTokenObject(bodyMap: MultiValueMap<String, String>) {
-        accessTokenObject = postForObject(tokenUrl, bodyMap, TadoOAuth::class.java)
+        accessTokenObject = postForObject(tadoProperties.tokenUrl, bodyMap, TadoOAuth::class.java)
         expiresAt = LocalDateTime.now().plusSeconds(accessTokenObject!!.expiresIn.toLong())
 
         storeToken(accessTokenObject)

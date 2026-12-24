@@ -1,24 +1,23 @@
 package ms.homemonitor.system.cliclient
 
-import ms.homemonitor.system.cliclient.model.BackupDataModel
 import ms.homemonitor.shared.tools.commandline.CommandExecutor
+import ms.homemonitor.system.SystemProperties
+import ms.homemonitor.system.cliclient.model.BackupDataModel
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
 @Service
 class DropboxClient(
     private val commandExecutor: CommandExecutor,
-    @Value("\${home-monitor.system.dropbox.dropbox_uploader}") private val dropboxUploader: String,
-    @Value("\${home-monitor.system.dropbox.root}") private val dropboxRoot: String
+    private val systemProperties: SystemProperties
 ) {
 
     private val log = LoggerFactory.getLogger(DropboxClient::class.java)
 
     fun getBackupStats(): List<BackupDataModel> {
         return try {
-            commandExecutor.execCommand("$dropboxUploader list $dropboxRoot")
+            commandExecutor.execCommand("${systemProperties.dropbox.dropboxUploader} list ${systemProperties.dropbox.root}")
                 .drop(1)
                 .map { it.toBackupDataModel() }
                 .sortedBy { it.dateTime }
@@ -32,7 +31,7 @@ class DropboxClient(
         var e: Exception? = null
         repeat (3) {
             try {
-                val result = commandExecutor.execCommand("$dropboxUploader space")
+                val result = commandExecutor.execCommand("${systemProperties.dropbox.dropboxUploader} space")
                     .first { it.contains("Free:") }
                     .split("\\s+".toRegex())[1]
                     .toLong()
@@ -47,8 +46,8 @@ class DropboxClient(
 
     fun deleteFile(fileName: String) {
         try {
-            commandExecutor.execCommand("$dropboxUploader delete $dropboxRoot/$fileName")
-            log.debug("Removing from dropbox $dropboxRoot/$fileName")
+            commandExecutor.execCommand("$${systemProperties.dropbox.dropboxUploader} delete ${systemProperties.dropbox.root}/$fileName")
+            log.debug("Removing from dropbox ${systemProperties.dropbox.root}/$fileName")
         } catch (e: Exception) {
             log.error("Couldn't remove file with filename $fileName, caused by ${e.message}")
         }

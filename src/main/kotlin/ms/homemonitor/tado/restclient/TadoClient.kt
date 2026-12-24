@@ -2,9 +2,9 @@ package ms.homemonitor.tado.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.tado.TadoProperties
 import ms.homemonitor.tado.restclient.model.*
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -24,7 +24,7 @@ class TadoClient(
     private val restClient: RestClient,
     private val tadoAccessToken: TadoAccessToken,
     private val measurement: MicroMeterMeasurement,
-    @Value("\${home-monitor.tado.baseRestUrl}") private val baseRestUrl: String) {
+    private val tadoProperties: TadoProperties){
 
     private var homeId: Int = -1
     private var zoneInfoCache = emptyMap<Int, TadoZone>()
@@ -61,20 +61,20 @@ class TadoClient(
     }
 
     private fun getTadoMe() : TadoMe {
-        return getTadoObjectViaRest("${baseRestUrl}/me")
+        return getTadoObjectViaRest("${tadoProperties.baseRestUrl}/me")
     }
 
     private fun getTadoZonesForHome(homeId: Int) : List<TadoZone> {
-        return getTadoObjectViaRest("${baseRestUrl}/homes/$homeId/zones")
+        return getTadoObjectViaRest("${tadoProperties.baseRestUrl}/homes/$homeId/zones")
     }
 
     fun getTadoZonesForHomeAsString() : String {
         val homeId = getHomeId()
-        return getTadoResponseAsStringViaRest("${baseRestUrl}/homes/$homeId/zones")
+        return getTadoResponseAsStringViaRest("${tadoProperties.baseRestUrl}/homes/$homeId/zones")
     }
 
     private fun getTadoOutsideWeather(homeId: Int): TadoWeather {
-        return getTadoObjectViaRest("${baseRestUrl}/homes/$homeId/weather")
+        return getTadoObjectViaRest("${tadoProperties.baseRestUrl}/homes/$homeId/weather")
     }
 
     private fun getHomeId(): Int {
@@ -95,7 +95,7 @@ class TadoClient(
 
     fun getAllZones(): TadoZoneStates {
         val homeId = getHomeId()
-        return getTadoObjectViaRest("${baseRestUrl}/homes/$homeId/zoneStates")
+        return getTadoObjectViaRest("${tadoProperties.baseRestUrl}/homes/$homeId/zoneStates")
     }
 
     fun getTadoOutsideWeather(): TadoWeather {
@@ -111,7 +111,7 @@ class TadoClient(
     fun getTadoHistoricalInfo(day: LocalDate) : TadoDayReport {
         val homeId = getHomeId()
         val zoneId = getZoneId(homeId)
-        return getTadoObjectViaRest("${baseRestUrl}/homes/$homeId/zones/$zoneId/dayReport?date=${day}")
+        return getTadoObjectViaRest("${tadoProperties.baseRestUrl}/homes/$homeId/zones/$zoneId/dayReport?date=${day}")
     }
 
 //    fun getTadoHistoricalInfoAsString(day: LocalDate) : String {

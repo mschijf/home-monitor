@@ -1,17 +1,9 @@
 package ms.homemonitor.system.service
 
 import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
-import ms.homemonitor.system.cliclient.BackupClient
-import ms.homemonitor.system.cliclient.DropboxClient
-import ms.homemonitor.system.cliclient.PingClient
-import ms.homemonitor.system.cliclient.SpeedTestClient
-import ms.homemonitor.system.cliclient.SystemTemperatureClient
-import ms.homemonitor.system.repository.BackupStatsEntity
-import ms.homemonitor.system.repository.BackupStatsRepository
-import ms.homemonitor.system.repository.DatabaseAdminRepository
-import ms.homemonitor.system.repository.SpeedTestStatsEntity
-import ms.homemonitor.system.repository.SpeedTestStatsRepository
-import org.springframework.beans.factory.annotation.Value
+import ms.homemonitor.system.SystemProperties
+import ms.homemonitor.system.cliclient.*
+import ms.homemonitor.system.repository.*
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -23,8 +15,8 @@ class SystemService(
     private val backupStatsRepository: BackupStatsRepository,
     private val databaseAdminRepository: DatabaseAdminRepository,
     private val dropboxClient: DropboxClient,
+    private val systemProperties: SystemProperties,
     private val measurement: MicroMeterMeasurement,
-    @Value("\${home-monitor.system.backup.keepWeeks}") private val keepNumberOfWeekDetailsBackupFiles: Int,
     private val pingClient: PingClient,
     private val speedTestClient: SpeedTestClient,
     private val speedTestStatsRepository: SpeedTestStatsRepository,
@@ -70,7 +62,7 @@ class SystemService(
         measurement.setDoubleGauge("homeMonitorBackupSize", data.fileSize.toDouble())
     }
 
-    fun cleanUp(keepWeekDetails: Int = keepNumberOfWeekDetailsBackupFiles) {
+    fun cleanUp(keepWeekDetails: Int = systemProperties.backup.keepWeeks) {
         //keep for 10 years, the latest per month
         // keep for the last x weeks, the backup details per hour
         val oldBackupsPerMonth = dropboxClient.getBackupStats()

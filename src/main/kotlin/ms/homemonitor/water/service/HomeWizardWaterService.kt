@@ -6,6 +6,7 @@ import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.summary.service.SummaryService
 import ms.homemonitor.shared.summary.service.model.YearSummary
 import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.water.HomewizardWaterProperties
 import ms.homemonitor.water.repository.ShowerUsageRepository
 import ms.homemonitor.water.repository.WaterRepository
 import ms.homemonitor.water.repository.model.ShowerUsageEntity
@@ -14,9 +15,7 @@ import ms.homemonitor.water.restclient.HomeWizardWaterClient
 import ms.homemonitor.water.restclient.model.HomeWizardWaterData
 import ms.homemonitor.water.service.model.ShowerSession
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
-import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -29,7 +28,7 @@ class HomeWizardWaterService(
     private val homeWizardWaterClient: HomeWizardWaterClient,
     private val measurement: MicroMeterMeasurement,
     private val summary: SummaryService,
-    @Value("\${home-monitor.homewizard.initialWaterValue}") private val initialWaterValue: BigDecimal,
+    private val homewizardWaterProperties: HomewizardWaterProperties,
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -47,7 +46,7 @@ class HomeWizardWaterService(
                 waterRepository.saveAndFlush(
                     WaterEntity(
                         time = now,
-                        waterM3 = homeWizardWaterData.totalLiterM3 + initialWaterValue,
+                        waterM3 = homeWizardWaterData.totalLiterM3 + homewizardWaterProperties.initialWaterValue,
                     )
                 )
             }
