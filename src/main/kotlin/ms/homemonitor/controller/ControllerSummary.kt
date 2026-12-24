@@ -1,10 +1,10 @@
 package ms.homemonitor.controller
 
 import io.swagger.v3.oas.annotations.tags.Tag
-import ms.homemonitor.electricity.service.HomeWizardElectricityService
-import ms.homemonitor.heat.service.HeatService
-import ms.homemonitor.shared.summary.service.model.YearSummary
-import ms.homemonitor.water.service.HomeWizardWaterService
+import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService
+import ms.homemonitor.gwl.heat.service.HeatService
+import ms.homemonitor.gwl.summary.service.model.YearSummary
+import ms.homemonitor.gwl.water.service.HomeWizardWaterService
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 

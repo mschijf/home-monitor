@@ -1,5 +1,6 @@
 package ms.homemonitor.log.service
 
+import ms.homemonitor.log.LogProperties
 import ms.homemonitor.log.service.model.LogLine
 import ms.homemonitor.shared.tools.splitByCondition
 import org.slf4j.LoggerFactory
@@ -10,7 +11,8 @@ import java.time.format.DateTimeFormatter
 
 @Service
 class LogService (
-    private val logProperties: LogProperties) {
+    private val logProperties: LogProperties
+) {
 
     private val log = LoggerFactory.getLogger(LogService::class.java)
 

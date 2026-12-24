@@ -1,13 +1,13 @@
 package ms.homemonitor.shared.scheduler
 
-import ms.homemonitor.electricity.service.HomeWizardElectricityService
-import ms.homemonitor.heat.service.HeatService
+import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService
+import ms.homemonitor.gwl.heat.service.HeatService
 import ms.homemonitor.shelly.service.ShellyService
 import ms.homemonitor.smartplug.service.SmartPlugService
 import ms.homemonitor.system.service.SystemService
 import ms.homemonitor.tado.service.TadoDayReportService
 import ms.homemonitor.tado.service.TadoService
-import ms.homemonitor.water.service.HomeWizardWaterService
+import ms.homemonitor.gwl.water.service.HomeWizardWaterService
 import ms.homemonitor.weather.service.WeatherService
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
