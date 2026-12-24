@@ -1,4 +1,4 @@
-package ms.homemonitor.smartplug.restclient.model
+package ms.homemonitor.gwl.smartplug.restclient.model
 
 data class TuyaDataResponse(
     val result: TuyaData?,

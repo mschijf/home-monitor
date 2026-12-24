@@ -3,7 +3,7 @@ package ms.homemonitor.shared.scheduler
 import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService
 import ms.homemonitor.gwl.heat.service.HeatService
 import ms.homemonitor.climate.shelly.service.ShellyService
-import ms.homemonitor.smartplug.service.SmartPlugService
+import ms.homemonitor.gwl.smartplug.service.SmartPlugService
 import ms.homemonitor.system.service.SystemService
 import ms.homemonitor.climate.tado.service.TadoDayReportService
 import ms.homemonitor.climate.tado.service.TadoService

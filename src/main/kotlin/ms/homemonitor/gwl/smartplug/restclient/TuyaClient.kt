@@ -1,11 +1,11 @@
-package ms.homemonitor.smartplug.restclient
+package ms.homemonitor.gwl.smartplug.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
-import ms.homemonitor.smartplug.TuyaProperties
-import ms.homemonitor.smartplug.restclient.model.TuyaDataDetail
-import ms.homemonitor.smartplug.restclient.model.TuyaDataResponse
-import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterData
-import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterDataResponse
+import ms.homemonitor.gwl.smartplug.TuyaProperties
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataDetail
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataResponse
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterData
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterDataResponse
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType

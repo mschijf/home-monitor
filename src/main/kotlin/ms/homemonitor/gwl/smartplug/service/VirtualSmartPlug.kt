@@ -1,4 +1,4 @@
-package ms.homemonitor.smartplug.service
+package ms.homemonitor.gwl.smartplug.service
 
 import java.math.BigDecimal
 

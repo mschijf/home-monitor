@@ -1,7 +1,7 @@
-package ms.homemonitor.smartplug.repository
+package ms.homemonitor.gwl.smartplug.repository
 
-import ms.homemonitor.smartplug.repository.model.SmartPlugEntity
-import ms.homemonitor.smartplug.repository.model.SmartPlugId
+import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugEntity
+import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugId
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query

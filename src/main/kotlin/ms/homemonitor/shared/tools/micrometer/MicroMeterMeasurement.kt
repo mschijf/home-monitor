@@ -13,7 +13,7 @@ class MicroMeterMeasurement(
 
     fun setDoubleGauge(meterId: String, value: Double) {
         meterMap
-            .getOrPut(meterId) { meterRegistry.gauge(meterId, DoubleWrapper(value))!! }
+            .getOrPut(meterId) { meterRegistry.gauge(meterId, DoubleWrapper(value)) }
             .set(value)
     }
 

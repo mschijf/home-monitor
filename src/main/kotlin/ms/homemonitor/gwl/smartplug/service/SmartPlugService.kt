@@ -1,15 +1,15 @@
-package ms.homemonitor.smartplug.service
+package ms.homemonitor.gwl.smartplug.service
 
 import jakarta.transaction.Transactional
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.dateTimeRangeByHour
-import ms.homemonitor.smartplug.repository.SmartPlugRepository
-import ms.homemonitor.smartplug.repository.SmartPlugStatusRepository
-import ms.homemonitor.smartplug.repository.model.SmartPlugEntity
-import ms.homemonitor.smartplug.repository.model.SmartPlugId
-import ms.homemonitor.smartplug.repository.model.SmartPlugStatusEntity
-import ms.homemonitor.smartplug.restclient.TuyaClient
-import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterData
+import ms.homemonitor.gwl.smartplug.repository.SmartPlugRepository
+import ms.homemonitor.gwl.smartplug.repository.SmartPlugStatusRepository
+import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugEntity
+import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugId
+import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugStatusEntity
+import ms.homemonitor.gwl.smartplug.restclient.TuyaClient
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterData
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
