@@ -1,8 +1,8 @@
 package ms.homemonitor.gwl.smartplug.service
 
 import jakarta.transaction.Transactional
-import ms.homemonitor.shared.HomeMonitorException
-import ms.homemonitor.shared.tools.dateTimeRangeByHour
+import ms.homemonitor.common.HomeMonitorException
+import ms.homemonitor.common.tools.dateTimeRangeByHour
 import ms.homemonitor.gwl.smartplug.repository.SmartPlugRepository
 import ms.homemonitor.gwl.smartplug.repository.SmartPlugStatusRepository
 import ms.homemonitor.gwl.smartplug.repository.model.SmartPlugEntity

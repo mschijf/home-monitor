@@ -5,10 +5,10 @@ import ms.homemonitor.gwl.electricity.repository.model.ElectricityEntity
 import ms.homemonitor.gwl.electricity.repository.ElectricityRepository
 import ms.homemonitor.gwl.electricity.restclient.HomeWizardElectricityClient
 import ms.homemonitor.gwl.electricity.restclient.model.HomeWizardElectricityData
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import ms.homemonitor.gwl.summary.service.model.YearSummary
 import ms.homemonitor.gwl.summary.service.SummaryService
-import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDate

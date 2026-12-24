@@ -1,12 +1,12 @@
 package ms.homemonitor.climate.tado.restclient
 
-import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import ms.homemonitor.climate.tado.TadoProperties
 import ms.homemonitor.climate.tado.repository.TadoTokenRepository
 import ms.homemonitor.climate.tado.repository.model.TadoTokenEntity
 import ms.homemonitor.climate.tado.restclient.model.TadoDeviceAuthorization
 import ms.homemonitor.climate.tado.restclient.model.TadoOAuth
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Service

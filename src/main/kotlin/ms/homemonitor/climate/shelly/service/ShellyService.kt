@@ -1,7 +1,7 @@
 package ms.homemonitor.climate.shelly.service
 
-import ms.homemonitor.shared.HomeMonitorException
-import ms.homemonitor.shared.tools.utcTimeToLocalTime
+import ms.homemonitor.common.HomeMonitorException
+import ms.homemonitor.common.tools.utcTimeToLocalTime
 import ms.homemonitor.climate.shelly.repository.ShellyRepository
 import ms.homemonitor.climate.shelly.repository.model.ShellyEntity
 import ms.homemonitor.climate.shelly.restclient.ShellyClient

@@ -1,6 +1,6 @@
 package ms.homemonitor.system.service
 
-import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import ms.homemonitor.system.SystemProperties
 import ms.homemonitor.system.cliclient.*
 import ms.homemonitor.system.repository.*

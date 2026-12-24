@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.admin.repository.model
+package ms.homemonitor.common.admin.repository.model
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

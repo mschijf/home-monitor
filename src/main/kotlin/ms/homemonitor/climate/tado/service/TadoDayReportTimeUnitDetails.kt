@@ -1,6 +1,6 @@
 package ms.homemonitor.climate.tado.service
 
-import ms.homemonitor.shared.tools.utcTimeToLocalTime
+import ms.homemonitor.common.tools.utcTimeToLocalTime
 import ms.homemonitor.climate.tado.restclient.model.TadoDayReport
 import ms.homemonitor.climate.tado.restclient.model.TadoTemperature
 import ms.homemonitor.climate.tado.service.model.TadoDayReportTimeUnit

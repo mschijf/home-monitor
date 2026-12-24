@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.tools
+package ms.homemonitor.common.tools
 
 fun <T> Iterable<T>.splitByCondition(predicate: (T) -> Boolean): List<List<T>> {
     val result = ArrayList<List<T>>()
