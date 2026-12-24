@@ -76,7 +76,7 @@ class Scheduler(
     }
 
     @Scheduled(cron = "\${home-monitor.scheduler.system.dropboxFreeSpace}")
-    fun dropboxFreeSpace() = runSafely { systemService.processBackupStats() }
+    fun dropboxBackupStats() = runSafely { systemService.processBackupStats() }
 
     @Scheduled(cron = "\${home-monitor.scheduler.system.temperature}")
     fun systemTemperatureMeasurement()  = runSafely { systemService.processMeasurement() }
