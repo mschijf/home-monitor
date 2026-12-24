@@ -9,9 +9,9 @@ import ms.homemonitor.gwl.heat.restclient.KamstGatewayHeatClient
 import ms.homemonitor.gwl.heat.restclient.model.KamstGatewayHeatData
 import ms.homemonitor.climate.shelly.restclient.ShellyClient
 import ms.homemonitor.climate.shelly.restclient.model.ShellyThermometerData
-import ms.homemonitor.smartplug.restclient.TuyaClient
-import ms.homemonitor.smartplug.restclient.model.TuyaDataDetail
-import ms.homemonitor.smartplug.restclient.model.TuyaDeviceMasterData
+import ms.homemonitor.gwl.smartplug.restclient.TuyaClient
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataDetail
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterData
 import ms.homemonitor.system.cliclient.DropboxClient
 import ms.homemonitor.system.cliclient.PingClient
 import ms.homemonitor.system.cliclient.SpeedTestClient

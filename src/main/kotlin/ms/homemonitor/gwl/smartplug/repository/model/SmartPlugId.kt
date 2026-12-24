@@ -1,4 +1,4 @@
-package ms.homemonitor.smartplug.repository.model
+package ms.homemonitor.gwl.smartplug.repository.model
 
 import jakarta.persistence.Column
 import jakarta.persistence.Embeddable

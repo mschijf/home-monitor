@@ -1,9 +1,9 @@
-package ms.homemonitor.smartplug.restclient
+package ms.homemonitor.gwl.smartplug.restclient
 
 import ms.homemonitor.shared.HomeMonitorException
 import ms.homemonitor.shared.tools.TimedCache
-import ms.homemonitor.smartplug.TuyaProperties
-import ms.homemonitor.smartplug.restclient.model.TuyaAuthResponse
+import ms.homemonitor.gwl.smartplug.TuyaProperties
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaAuthResponse
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
