@@ -1,8 +1,8 @@
 package ms.homemonitor.climate.tado.restclient
 
 import ms.homemonitor.climate.tado.TadoProperties
-import ms.homemonitor.shared.HomeMonitorException
-import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.common.HomeMonitorException
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import ms.homemonitor.climate.tado.restclient.model.*
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders

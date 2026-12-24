@@ -1,7 +1,7 @@
 package ms.homemonitor.climate.tado.service
 
 import jakarta.transaction.Transactional
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import ms.homemonitor.climate.tado.repository.TadoDeviceStateRepository
 import ms.homemonitor.climate.tado.repository.TadoOutsideRepository
 import ms.homemonitor.climate.tado.repository.TadoRepository

@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.scheduler
+package ms.homemonitor.common.scheduler
 
 import org.slf4j.LoggerFactory
 

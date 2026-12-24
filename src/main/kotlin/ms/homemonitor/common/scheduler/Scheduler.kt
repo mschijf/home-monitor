@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.scheduler
+package ms.homemonitor.common.scheduler
 
 import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService
 import ms.homemonitor.gwl.heat.service.HeatService

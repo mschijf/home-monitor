@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.tools.micrometer
+package ms.homemonitor.common.tools.micrometer
 
 import io.micrometer.core.instrument.Counter
 import io.micrometer.core.instrument.MeterRegistry

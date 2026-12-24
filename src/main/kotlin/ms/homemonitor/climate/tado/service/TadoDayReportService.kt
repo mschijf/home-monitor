@@ -1,7 +1,7 @@
 package ms.homemonitor.climate.tado.service
 
-import ms.homemonitor.shared.HomeMonitorException
-import ms.homemonitor.shared.tools.dateTimeRangeByMinute
+import ms.homemonitor.common.HomeMonitorException
+import ms.homemonitor.common.tools.dateTimeRangeByMinute
 import ms.homemonitor.climate.tado.repository.TadoHourAggregateRepository
 import ms.homemonitor.climate.tado.repository.model.TadoHourAggregateEntity
 import ms.homemonitor.climate.tado.restclient.TadoClient

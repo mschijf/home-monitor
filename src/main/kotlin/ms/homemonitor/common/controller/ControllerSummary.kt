@@ -1,4 +1,4 @@
-package ms.homemonitor.controller
+package ms.homemonitor.common.controller
 
 import io.swagger.v3.oas.annotations.tags.Tag
 import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService

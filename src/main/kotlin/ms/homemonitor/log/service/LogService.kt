@@ -2,7 +2,7 @@ package ms.homemonitor.log.service
 
 import ms.homemonitor.log.LogProperties
 import ms.homemonitor.log.service.model.LogLine
-import ms.homemonitor.shared.tools.splitByCondition
+import ms.homemonitor.common.tools.splitByCondition
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.io.File

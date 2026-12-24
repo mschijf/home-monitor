@@ -2,10 +2,10 @@ package ms.homemonitor.gwl.water.service
 
 import jakarta.transaction.Transactional
 import ms.homemonitor.gwl.heat.repository.HeatRepository
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import ms.homemonitor.gwl.summary.service.SummaryService
 import ms.homemonitor.gwl.summary.service.model.YearSummary
-import ms.homemonitor.shared.tools.micrometer.MicroMeterMeasurement
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import ms.homemonitor.gwl.water.HomewizardWaterProperties
 import ms.homemonitor.gwl.water.repository.ShowerUsageRepository
 import ms.homemonitor.gwl.water.repository.WaterRepository

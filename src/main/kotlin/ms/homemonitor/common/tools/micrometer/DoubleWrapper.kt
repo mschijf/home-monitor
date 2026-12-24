@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.tools.micrometer
+package ms.homemonitor.common.tools.micrometer
 
 class DoubleWrapper(private var aDouble: Double): Number() {
 

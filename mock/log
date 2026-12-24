@@ -81,7 +81,7 @@
 2025-02-17T19:06:00.603+01:00  INFO 3096178 --- [home-monitoring] [   scheduling-1] m.h.tado.restclient.TadoAccessToken      : Refreshing access token - use username and password
 2025-02-18T10:12:01.700+01:00 ERROR 3096178 --- [home-monitoring] [   scheduling-1] o.s.s.s.TaskUtils$LoggingErrorHandler    : Unexpected error occurred in scheduled task
 
-ms.homemonitor.shared.HomeMonitorException: Error while processing Tado data
+ms.homemonitor.common.HomeMonitorException: Error while processing Tado data
 	at ms.homemonitor.tado.service.TadoService.processMeasurement(TadoService.kt:41) ~[!/:8.4.3]
 	at ms.homemonitor.tado.service.TadoScheduler.tadoMeasurement(TadoScheduler.kt:16) ~[!/:8.4.3]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]

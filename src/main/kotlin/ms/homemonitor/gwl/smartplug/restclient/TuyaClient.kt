@@ -1,6 +1,6 @@
 package ms.homemonitor.gwl.smartplug.restclient
 
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import ms.homemonitor.gwl.smartplug.TuyaProperties
 import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataDetail
 import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataResponse

@@ -1,4 +1,4 @@
-package ms.homemonitor.shared.tools
+package ms.homemonitor.common.tools
 
 import java.time.Instant
 

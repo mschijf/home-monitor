@@ -5,7 +5,7 @@ import ms.homemonitor.gwl.heat.repository.model.HeatEntity
 import ms.homemonitor.gwl.heat.restclient.KamstGatewayHeatClient
 import ms.homemonitor.gwl.summary.service.SummaryService
 import ms.homemonitor.gwl.summary.service.model.YearSummary
-import ms.homemonitor.shared.HomeMonitorException
+import ms.homemonitor.common.HomeMonitorException
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
