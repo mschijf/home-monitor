@@ -2,7 +2,8 @@ spring:
   config:
     import: "optional:/home/martinschijf/application/config/secrets.yml"
   datasource:
-    url: jdbc:postgresql://pi.local:5432/home-monitor
+#    url: jdbc:postgresql://pi.local:5432/home-monitor
+    url: jdbc:postgresql://localhost:5432/home-monitor
     username: ${home-monitor.datasource.username}
     password: ${home-monitor.datasource.password}
   flyway:
