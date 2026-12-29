@@ -193,7 +193,7 @@ Maak de database aan (zie [PostgreSQL – CREATE DATABASE](https://postgresql.or
 CREATE DATABASE "home-monitor";
 ```
 
-Zet daarna de back-uptabellen terug vanuit je `backup.sql` (uit `backup.tar.gz` van Dropbox):
+Zet daarna de back-up tabellen terug vanuit je `backup.sql` (uit `backup.tar.gz` van Dropbox):
 
 ```bash
 docker exec -i home-monitor /usr/local/bin/psql -U postgres -d home-monitor < backup.sql
@@ -276,42 +276,21 @@ else
 fi
 ```
 
-## CRONTAB and BACKUP van home-monitor
+## DROPBOX SCRIPT
+De backup (zowel home-monitor als grafana) wordt weggeschreven naar dropbox. Daarvoor hebben we een script nodig dat met dropbox communiceerrt. Het oorspronkelijke script is te vinden op 
+ [Dropbox-Uploader op GitHub](https://github.com/andreafabrizi/Dropbox-Uploader). 
 
-```bash
-cd ~
-git clone {home-monitor-backup-script}
-crontab ~/home-monitor-backup-script/crontab_pi
-```
+Hier zijn wat kleine foutjes ingeslopen doordat dropbox data anders door is gaan geven. De laatste versie heb ik in een eigen directory staan van deze repo, namelijk in \home-monitor-scripts.
 
-## DROPBOX-BACKUP
+Kopieer `dropbox_uploader.sh` naar de Pi:
 
-Download het script van [Dropbox-Uploader op GitHub](https://github.com) in `~/Prive/`:
-
-```bash
-cd ~/Prive
-git clone https://github.com
-```
-
-Verbeter het bugje (verwijder de spatie achter `"allocated":` en `"used":`):
-
-```bash
-# Oud:
-quota=$(sed -n 's/.*"allocated": \([0-9]*\).*/\1/p' "$RESPONSE_FILE")
-# Nieuw:
-quota=$(sed -n 's/.*"allocated":\(\s*[0-9]*\).*/\1/p' "$RESPONSE_FILE")
-
-# Oud:
-used=$(sed -n 's/.*"used": \([0-9]*\).*/\1/p' "$RESPONSE_FILE")
-# Nieuw:
-used=$(sed -n 's/.*"used":\(\s*[0-9]*\).*/\1/p' "$RESPONSE_FILE")
-```
-
-Kopieer `dropbox_uploader.sh` (en `backup.sh`) naar de Pi:
-
+Op de pi:
 ```bash
 mkdir ~/dropbox-uploader
-cd ~/Prive/Dropbox-Uploader
+```
+Local (op je laptop):
+```bash
+cd ~/Prive/home-monitor/home-monitor-scripts/
 scp dropbox_uploader.sh pi:~/dropbox-uploader
 ```
 
@@ -320,6 +299,36 @@ Voer op de Pi uit en volg de aanwijzingen:
 ```bash
 ~/dropbox-uploader/dropbox_uploader list
 ```
+
+## BACKUP SCRIPTS
+Kopieer nu de backup scripts.
+
+Op de pi:
+```bash
+mkdir ~/home-monitor-backup-script
+```
+Local (op je laptop):
+```bash
+cd ~/Prive/home-monitor/home-monitor-scripts/
+scp backup_grafana.sh pi:~/home-monitor-backup-script
+scp backup.sh pi:~/home-monitor-backup-script
+```
+
+## CRONTAB
+
+Tot slot maak de crontab aan. Merk op dat in de crontab (naast het opstarten van de applicatie, alleen een backup gregeld wordt van de grafana-db. De data in postgres, wordt via de applicatie zelf geregeld ge gemonitord.
+
+Local (op je laptop):
+```bash
+cd ~/Prive/home-monitor/home-monitor-scripts/
+scp crontab_pi pi:~/home-monitor-backup-script
+```
+
+Op de pi:
+```bash
+crontab ~/home-monitor-backup-script/crontab_pi
+```
+
 
 ## MONITOR RASPBERRY PI
 
