@@ -16,9 +16,10 @@ Applicatie voor **home-monitoring**: electricity, water, Tado (temperatuur), hea
 
 Alle handleidingen staan in [`documentation/`](documentation/):
 
-1. [Raspberry Pi installatie vanaf scratch (op SSD)](documentation/raspberry-pi-install.md) — OS flashen, SSH/Vim/Java, Docker en `docker-compose`, database-initialisatie, `secrets.yml`, `repository-run-scripts`, Dropbox-back-up en Speedtest CLI.
+1. [Raspberry Pi installatie vanaf scratch (op SSD)](documentation/raspberry-pi%20install.md) — OS flashen, SSH/Vim/Java, Docker en `docker-compose`, database-initialisatie, `secrets.yml`, `repository-run-scripts`, Dropbox-back-up en Speedtest CLI.
 2. [Raspberry Pi klonen van microSD naar SSD](documentation/raspberry-pi-clone.md) — systeem en bootloader bijwerken, klonen via SSH met `rpi-clone`, bootvolgorde (`BOOT_ORDER=0xf14`) instellen en TRIM (`fstrim.timer`) activeren.
 3. [Upgraden van Prometheus, Grafana en PostgreSQL](documentation/raspberry-pi-upgrade-tooling.md) — versies controleren, veilige back-up van `grafana.db` en PostgreSQL-dump/restore bij major upgrades.
+4. [Back-up en herstel van PostgreSQL (`home-monitor`)](documentation/raspberry-pi-backup.md) — 2-uurlijkse SQL-dump (rollen met `--no-role-passwords` + database) via `backup.sh` naar Dropbox en het terugzetten op een bestaande of lege container.
 
 ## Lokaal draaien
 
