@@ -1,7 +1,11 @@
+2026-12-29 aanpassing raspbery pi
+=================================
+Sinds vandaag heb ik een ssd op de pi gezet (een Samsung 870 EVO, via kabel
+
+
 START (FLASH to sd card)
 ========================
-* install ubuntu 24.10 server
-* or instal rapsberry-pi desktop
+* or instal raspberry-pi (lite or desktop)
 ** (pre-edit on raspberry pi imager: install ssh, wifi, etc)
 ** after installing and chip back in raspberry pi, start pi
 

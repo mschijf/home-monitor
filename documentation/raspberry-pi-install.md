@@ -1,0 +1,353 @@
+# 2026-12-29 aanpassing raspberry pi (installatie vanaf scratch op SSD)
+
+Sinds vandaag draait de Raspberry Pi 4 op een SSD (een Samsung 870 EVO 250 GB, aangesloten via een StarTech USB 3.0-naar-2,5" SATA-kabel op een blauwe USB 3.0-poort).
+
+## START (FLASH to SSD)
+
+* Flash Raspberry Pi OS (Lite of Desktop) met **Raspberry Pi Imager** rechtstreeks naar de **Samsung 870 EVO SSD** (aangesloten op je laptop/pc via de StarTech USB-naar-SATA-kabel).
+  * Stel in Raspberry Pi Imager vooraf SSH, wifi, gebruikersnaam en hostnaam `pi` in.
+  * Controleer eventueel eenmalig (met een tijdelijke microSD-kaart als de Pi nog niet eerder op USB-boot stond) dat de EEPROM-bootloader op USB-boot staat via `sudo rpi-eeprom-update -a` en `sudo raspi-config` → **6 Advanced Options → Boot Order → B2 USB Boot** (`BOOT_ORDER=0xf14`).
+  * Laat het microSD-slot leeg, sluit de SSD aan op een **blauwe USB 3.0-poort** van de Raspberry Pi 4 en start de Pi op.
+* Vind het IP-adres (werkt via monitor en keyboard):
+  ```bash
+  hostname -I
+  ```
+* Controleer de hostnaam:
+  ```bash
+  hostname
+  ```
+  Zorg ervoor dat de naam `pi` is (zodat de Pi met `pi.local` te benaderen is via de browser).
+* Controleer of de Pi echt vanaf de SSD draait (`/` op `/dev/sda2` en `/boot/firmware` op `/dev/sda1`):
+  ```bash
+  lsblk
+  df -h /
+  ```
+* SSH werkt nu al; onderstaande stappen kunnen ook nog via keyboard + monitor:
+  ```bash
+  sudo apt update
+  sudo apt upgrade
+  ```
+* Zet TRIM (`UNMAP`) en de wekelijkse `fstrim.timer` aan voor de Samsung 870 EVO:
+  ```bash
+  lsusb
+  sudo nano /etc/udev/rules.d/10-trim.rules
+  ```
+  Voeg deze regel toe (pas `idVendor` en `idProduct` zo nodig aan op basis van `lsusb`):
+  ```text
+  ACTION=="add|change", ATTRS{idVendor}=="174c", ATTRS{idProduct}=="55aa", SUBSYSTEM=="scsi_disk", ATTR{provisioning_mode}="unmap"
+  ```
+  Herlaad de udev-regels, controleer `lsblk --discard /dev/sda` (`512B` / `4G`) en activeer `fstrim.timer`:
+  ```bash
+  sudo udevadm control --reload-rules && sudo udevadm trigger
+  lsblk --discard /dev/sda
+  sudo systemctl enable --now fstrim.timer
+  sudo fstrim -av
+  ```
+
+## TIME
+
+Controleer de tijd (op Ubuntu kan deze verkeerd staan):
+
+```bash
+date
+```
+
+Als de tijd niet klopt, pas deze aan zoals beschreven op [DigitalOcean – time synchronization](https://digitalocean.com):
+
+```bash
+sudo timedatectl set-timezone Europe/Amsterdam
+sudo timedatectl set-ntp no
+sudo apt install ntp
+```
+
+## change config settings (for instance WIFI)
+
+Met onderstaand commando kun je bepaalde instellingen wijzigen, bijvoorbeeld de wifi-instellingen (SSID, wifi-wachtwoord):
+
+```bash
+sudo raspi-config
+```
+
+## SSH
+
+SSH werkt nu, maar vraagt steeds om een wachtwoord. Om dat te voorkomen:
+
+Op de laptop:
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+Kopieer de regel (iets als `ssh-ed25519 AAA...`).
+
+Daarna op de Raspberry Pi (op Pi OS eventueel eerst `mkdir ~/.ssh`, zie [PiMyLifeUp – Raspberry Pi Java](https://pimylifeup.com)):
+
+```bash
+mkdir -p ~/.ssh
+vi ~/.ssh/authorized_keys
+```
+
+Plak de gekopieerde regel en sla het bestand op.
+
+## VI (for raspberry pi os)
+
+`vi` op Debian werkt niet prettig, dus installeer `vim`:
+
+```bash
+sudo apt install vim
+```
+
+Maak daarna `~/.vimrc` aan (als die nog niet bestaat) en voeg `:set mouse=v` toe:
+
+```bash
+echo ":set mouse=v" > ~/.vimrc
+```
+
+(Hiermee blijft `Cmd+C` mogelijk terwijl je in `vi` zit.)
+
+## JAVA
+
+```bash
+sudo apt install default-jre
+```
+
+Of op Pi OS (zie [PiMyLifeUp – Raspberry Pi Java](https://pimylifeup.com)):
+
+```bash
+curl -s https://azul.com | sudo gpg --dearmor -o /usr/share/keyrings/azul.gpg
+echo "deb [arch=arm64 signed-by=/usr/share/keyrings/azul.gpg] https://azul.com stable main" | sudo tee /etc/apt/sources.list.d/zulu.list
+sudo apt update
+sudo apt install zulu21-jre
+```
+
+## DOCKER
+
+Zie voor meer info [MariaDB – building a portable database server](https://mariadb.com):
+
+```bash
+sudo apt install docker.io -y
+```
+
+Docker bruikbaar maken zonder `sudo` (zie [Docker post-installation steps](https://docker.com)):
+
+```bash
+sudo groupadd docker
+sudo usermod -aG docker $USER
+```
+
+Log daarna uit en opnieuw in.
+
+## DOCKER-COMPOSE
+
+```bash
+sudo apt install docker-compose
+
+cd ~
+mkdir docker
+cd docker
+```
+
+Kopieer de Compose-bestanden (inclusief `prometheus.yml`) vanaf je laptop:
+
+```bash
+scp vanuit home-monitor/docker/*.yml 192.168.2.46:~/docker
+```
+
+Maak het netwerk aan en start de containers:
+
+```bash
+docker network create monitoring
+docker-compose up -d
+```
+
+Controleer met `docker ps` dat alles draait:
+
+```text
+CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                                       NAMES
+e6d928c7ed02   grafana/grafana      "/run.sh"                3 minutes ago   Up 3 seconds   0.0.0.0:3000->3000/tcp, :::3000->3000/tcp   docker_grafana_1
+8c77b56c8f37   postgres:14-alpine   "docker-entrypoint.s…"   3 minutes ago   Up 3 seconds   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp   home-monitor
+bba1edeb0f07   prom/prometheus      "/bin/prometheus --c…"   3 minutes ago   Up 3 seconds   0.0.0.0:9090->9090/tcp, :::9090->9090/tcp   docker_prometheus_1
+```
+
+## POSTGRES
+
+Zie [OptimaData – how to run Postgres on Docker (part 1)](https://optimadata.nl).
+
+Ga de container in en initialiseer de database:
+
+```bash
+docker exec -it home-monitor bash
+su postgres
+psql
+```
+
+Maak de databasegebruiker aan (zie [phoenixNAP – Postgres create user](https://phoenixnap.com)):
+
+```sql
+CREATE ROLE "home-monitor-app" WITH PASSWORD '{{zie 1password}}' SUPERUSER LOGIN;
+```
+
+Maak de database aan (zie [PostgreSQL – CREATE DATABASE](https://postgresql.org)):
+
+```sql
+CREATE DATABASE "home-monitor";
+```
+
+Zet daarna de back-uptabellen terug vanuit je `backup.sql` (uit `backup.tar.gz` van Dropbox):
+
+```bash
+docker exec -i home-monitor /usr/local/bin/psql -U postgres -d home-monitor < backup.sql
+```
+
+## TINYTUYA (not used, just described)
+
+Nodig voor het ophalen van data uit Tuya-clients (stekkers voor energiemonitoring). Dit maakt een `~/domoticz`-gebruiker aan met de benodigde `tinytuya`-bestanden (zie [tinytuya op GitHub](https://github.com)).
+
+Installeren op laptop (als lokale admin):
+
+```bash
+python3 -m pip install tinytuya
+```
+
+Installeren op Raspberry Pi:
+
+```bash
+sudo pip3 install tinytuya -t /home/domoticz/Domoticz_Python_Environmen
+```
+
+## HOME-MONITOR
+
+```bash
+mkdir ~/application
+mkdir ~/application/config
+mkdir ~/application/home-monitor
+```
+
+Plaats `secrets.yml` in `~/application/config` met de juiste gegevens:
+
+```yaml
+home-monitor:
+  datasource:
+    username: home-monitor-app
+    password: see 1password
+
+  shelly:
+    deviceId: see 1password
+    authorizationKey: see 1password
+
+  tuya:
+    clientId: see 1password
+    secret: see 1password
+```
+
+Voer op de laptop `git clone {home-monitor}` en `mvn clean deploy` uit; dit installeert de laatste versie in `repository` en start de applicatie op de Pi.
+
+## INSTALL REPOSITORY UPDATE SCRIPTS
+
+Maak de map aan en clone [repository-run-scripts op GitHub](https://github.com) (dit zet `run.sh` en `stop.sh` in `~/repository/repository-run-scripts/`):
+
+```bash
+mkdir ~/repository
+git clone https://github.com ~/repository/repository-run-scripts
+```
+
+## TIME FOR A RESTART
+
+```bash
+sudo reboot now
+```
+
+Controleer met `ping 192.168.2.39` of de Pi weer up is:
+
+* SSH werkt nog steeds
+* `date` staat nog steeds goed
+* `df -h /` draait nog steeds op `/dev/sda2` (SSD)
+* `docker ps` toont een draaiende database, Grafana en Prometheus
+
+## BASHRC
+
+Kopieer onderstaande regels naar `~/.bashrc` voor een andere prompt (nice to have):
+
+```bash
+if [ "$color_prompt" = yes ]; then
+    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]>'
+else
+    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+```
+
+## CRONTAB and BACKUP van home-monitor
+
+```bash
+cd ~
+git clone {home-monitor-backup-script}
+crontab ~/home-monitor-backup-script/crontab_pi
+```
+
+## DROPBOX-BACKUP
+
+Download het script van [Dropbox-Uploader op GitHub](https://github.com) in `~/Prive/`:
+
+```bash
+cd ~/Prive
+git clone https://github.com
+```
+
+Verbeter het bugje (verwijder de spatie achter `"allocated":` en `"used":`):
+
+```bash
+# Oud:
+quota=$(sed -n 's/.*"allocated": \([0-9]*\).*/\1/p' "$RESPONSE_FILE")
+# Nieuw:
+quota=$(sed -n 's/.*"allocated":\(\s*[0-9]*\).*/\1/p' "$RESPONSE_FILE")
+
+# Oud:
+used=$(sed -n 's/.*"used": \([0-9]*\).*/\1/p' "$RESPONSE_FILE")
+# Nieuw:
+used=$(sed -n 's/.*"used":\(\s*[0-9]*\).*/\1/p' "$RESPONSE_FILE")
+```
+
+Kopieer `dropbox_uploader.sh` (en `backup.sh`) naar de Pi:
+
+```bash
+mkdir ~/dropbox-uploader
+cd ~/Prive/Dropbox-Uploader
+scp dropbox_uploader.sh pi:~/dropbox-uploader
+```
+
+Voer op de Pi uit en volg de aanwijzingen:
+
+```bash
+~/dropbox-uploader/dropbox_uploader list
+```
+
+## MONITOR RASPBERRY PI
+
+Deze stap kun je overslaan als je de data niet gebruikt en niet aan Prometheus koppelt (zie [The Awesome Garage – monitor your Raspberry Pi](https://theawesomegarage.com)):
+
+```bash
+sudo apt-get install prometheus-node-exporter
+```
+
+Controleer daarna `http://192.168.2`.
+
+## INSTALL OOKLA'S SPEEDTEST.CLI
+
+Voer op de Pi uit:
+
+```bash
+curl -s https://packagecloud.io | sudo bash
+sudo apt install speedtest-cli
+```
+
+Controleer of het werkt:
+
+```bash
+speedtest --version
+```
+
+Resultaat ophalen (duurt 10–20 seconden):
+
+```bash
+speedtest --json
+```
