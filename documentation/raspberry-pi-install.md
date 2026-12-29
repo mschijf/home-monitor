@@ -173,30 +173,41 @@ bba1edeb0f07   prom/prometheus      "/bin/prometheus --c…"   3 minutes ago   U
 
 Zie [OptimaData – how to run Postgres on Docker (part 1)](https://optimadata.nl).
 
-Ga de container in en initialiseer de database:
+Omdat `backup.sh` de dump als superuser `postgres` maakt (`pg_dumpall -U postgres --globals-only` gevolgd door `pg_dump -U postgres home-monitor`), zitten zowel de rollen (inclusief wachtwoordhashes) als de schema's en data al in `backup.sql`.
+
+1. Download het gewenste `*_pgdb`-archief van Dropbox in een tijdelijke map en pak `./backup.sql` uit:
 
 ```bash
-docker exec -it home-monitor bash
-su postgres
-psql
+mkdir -p /tmp/home-monitor-restore
+cd /tmp/home-monitor-restore
+~/dropbox-uploader/dropbox_uploader.sh download Backup/home-monitor/<YYYYMMDD_HHMMSS>_pgdb backup.tar.gz
+tar -xzf backup.tar.gz
 ```
 
-Maak de databasegebruiker aan (zie [phoenixNAP – Postgres create user](https://phoenixnap.com)):
+2. Maak op een lege container eerst de database `home-monitor` aan als superuser `postgres` (geeft `already exists` als `POSTGRES_DB` dit al heeft gedaan, zie [PostgreSQL – CREATE DATABASE](https://postgresql.org)):
 
-```sql
-CREATE ROLE "home-monitor-app" WITH PASSWORD '{{zie 1password}}' SUPERUSER LOGIN;
+```bash
+docker exec home-monitor /usr/local/bin/createdb -U postgres home-monitor
 ```
 
-Maak de database aan (zie [PostgreSQL – CREATE DATABASE](https://postgresql.org)):
-
-```sql
-CREATE DATABASE "home-monitor";
-```
-
-Zet daarna de back-up tabellen terug vanuit je `backup.sql` (uit `backup.tar.gz` van Dropbox):
+3. Zet `backup.sql` terug als superuser `postgres` (gebruik hier **wel** `-i`, omdat het bestand via stdin de container in gaat; PostgreSQL 18.7 verwerkt de `\restrict`- en `\unrestrict`-regels in de dump automatisch):
 
 ```bash
 docker exec -i home-monitor /usr/local/bin/psql -U postgres -d home-monitor < backup.sql
+```
+
+- Bestaat een rol (zoals `home-monitor-app`) al, dan geeft `psql` bovenaan een onschuldige `already exists`-melding en gaat hij gewoon verder met de tabellen en data (gebruik daarom geen `ON_ERROR_STOP=1`).
+- Alleen als je een oudere dump hebt die nog met `--no-role-passwords` is gemaakt, stel je daarna eenmalig het wachtwoord van `home-monitor-app` opnieuw in (zie [phoenixNAP – Postgres create user](https://phoenixnap.com)):
+
+```bash
+docker exec -i home-monitor /usr/local/bin/psql -U postgres -d home-monitor -c "ALTER ROLE \"home-monitor-app\" WITH PASSWORD '{{zie 1password}}';"
+```
+
+4. Ruim de tijdelijke map weer op:
+
+```bash
+cd ~
+rm -rf /tmp/home-monitor-restore
 ```
 
 ## TINYTUYA (not used, just described)
