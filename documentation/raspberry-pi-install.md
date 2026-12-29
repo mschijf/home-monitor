@@ -1,7 +1,34 @@
-# 2026-12-29 aanpassing raspberry pi (installatie vanaf scratch op SSD)
+# Installatie vanaf scratch op SSD
 
-Sinds vandaag draait de Raspberry Pi 4 op een SSD (een Samsung 870 EVO 250 GB, aangesloten via een StarTech USB 3.0-naar-2,5" SATA-kabel op een blauwe USB 3.0-poort).
+Laatste update: 2026-12-29
 
+De Raspberry Pi 4 draait sinds 2026-12-29 op een SSD (een Samsung 870 EVO 250 GB, aangesloten via een StarTech USB 3.0-naar-2,5" SATA-kabel op een blauwe USB 3.0-poort).
+
+Hieronder volgt de installatie vanaf scratch wanneer dat nodig mocht zijn.
+
+## Inhoudsopgave
+
+- [START (FLASH to SSD)](#start-flash-to-ssd)
+- [TIME](#time)
+- [change config settings (for instance WIFI)](#change-config-settings-for-instance-wifi)
+- [SSH](#ssh)
+- [VI (for raspberry pi os)](#vi-for-raspberry-pi-os)
+- [JAVA](#java)
+- [DOCKER](#docker)
+- [DOCKER-COMPOSE](#docker-compose)
+- [POSTGRES](#postgres)
+- [HOME-MONITOR](#home-monitor)
+- [INSTALL REPOSITORY UPDATE SCRIPTS](#install-repository-update-scripts)
+- [TIME FOR A RESTART](#time-for-a-restart)
+- [BASHRC](#bashrc)
+- [DROPBOX SCRIPT](#dropbox-script)
+- [BACKUP SCRIPTS](#backup-scripts)
+- [CRONTAB](#crontab)
+- [INSTALL OOKLA'S SPEEDTEST.CLI](#install-ooklas-speedtestcli)
+- [ONDERHOUD & SUPPORT (OS en JAVA 21)](#onderhoud--support-os-en-java-21)
+- [IGNORE (NIET_MEER_NODIG)](#ignore-niet-meer-nodig)
+
+  
 ## START (FLASH to SSD)
 
 * Flash Raspberry Pi OS (Lite of Desktop) met **Raspberry Pi Imager** rechtstreeks naar de **Samsung 870 EVO SSD** (aangesloten op je laptop/pc via de StarTech USB-naar-SATA-kabel).
@@ -210,22 +237,6 @@ cd ~
 rm -rf /tmp/home-monitor-restore
 ```
 
-## TINYTUYA (not used, just described)
-
-Nodig voor het ophalen van data uit Tuya-clients (stekkers voor energiemonitoring). Dit maakt een `~/domoticz`-gebruiker aan met de benodigde `tinytuya`-bestanden (zie [tinytuya op GitHub](https://github.com)).
-
-Installeren op laptop (als lokale admin):
-
-```bash
-python3 -m pip install tinytuya
-```
-
-Installeren op Raspberry Pi:
-
-```bash
-sudo pip3 install tinytuya -t /home/domoticz/Domoticz_Python_Environmen
-```
-
 ## HOME-MONITOR
 
 ```bash
@@ -340,17 +351,6 @@ Op de pi:
 crontab ~/home-monitor-backup-script/crontab_pi
 ```
 
-
-## MONITOR RASPBERRY PI
-
-Deze stap kun je overslaan als je de data niet gebruikt en niet aan Prometheus koppelt (zie [The Awesome Garage – monitor your Raspberry Pi](https://theawesomegarage.com)):
-
-```bash
-sudo apt-get install prometheus-node-exporter
-```
-
-Controleer daarna `http://192.168.2`.
-
 ## INSTALL OOKLA'S SPEEDTEST.CLI
 
 Voer op de Pi uit:
@@ -371,3 +371,45 @@ Resultaat ophalen (duurt 10–20 seconden):
 ```bash
 speedtest --json
 ```
+
+## ONDERHOUD & SUPPORT (OS en JAVA 21)
+
+- **Raspberry Pi OS (`bookworm`, Debian 12):** Wordt via Debian LTS ondersteund met beveiligingsupdates tot **30 juni 2028**. Een in-place upgrade naar `trixie` (Debian 13, LTS tot **30 juni 2030**) is niet nodig; stap bij voorkeur pas later over via een schone installatie op de SSD.
+- **Java 21 (`zulu21-jre`, LTS):** Krijgt gratis updates via Azul Zulu tot **september 2031**. Upgraden naar Java 25 (`zulu25-jre`, ondersteund tot **september 2033**) is pas nodig als je op je laptop ook de JDK en het Maven-target meeneemt.
+- **Reguliere patch-updates binnen de huidige versies:**
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+java -version
+cat /etc/os-release
+```
+
+## IGNORE (NIET MEER NODIG)
+
+### MONITOR RASPBERRY PI
+
+Deze stap kun je overslaan als je de data niet gebruikt en niet aan Prometheus koppelt (zie [The Awesome Garage – monitor your Raspberry Pi](https://theawesomegarage.com)):
+
+```bash
+sudo apt-get install prometheus-node-exporter
+```
+check: http://local.pi:9100/metrics ==> should exists after install
+je kan dit aan prometheus koppelen, maar dat heb ik niet gedaan.
+
+### TINYTUYA (not used, just described)
+
+Nodig voor het ophalen van data uit Tuya-clients (stekkers voor energiemonitoring). Dit maakt een `~/domoticz`-gebruiker aan met de benodigde `tinytuya`-bestanden (zie [tinytuya op GitHub](https://github.com)).
+
+Installeren op laptop (als lokale admin):
+
+```bash
+python3 -m pip install tinytuya
+```
+
+Installeren op Raspberry Pi:
+
+```bash
+sudo pip3 install tinytuya -t /home/domoticz/Domoticz_Python_Environmen
+```
+
