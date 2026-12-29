@@ -13,7 +13,7 @@
   - PostgreSQL: `home-monitor`
 - **Java-applicatie `home-monitor` stoppen en starten:**
   - Stoppen: `~/repository/repository-run-scripts/stop.sh home-monitor`
-  - Starten: `~/repository/repository-run-scripts/run.sh home-monitor`
+  - Starten: `~/repository/repository-run-scripts/run.sh ms home-monitor`
 
 ## Huidige versies controleren
 
@@ -93,7 +93,7 @@ cd ~/docker
 docker-compose pull <postgres-servicenaam>
 docker-compose up -d --no-deps <postgres-servicenaam>
 docker exec home-monitor postgres --version
-~/repository/repository-run-scripts/run.sh home-monitor
+~/repository/repository-run-scripts/run.sh ms home-monitor
 ```
 
 Vervang `<postgres-servicenaam>` door de sleutelnaam onder `services:` in `compose.yml` (op te vragen met `grep -E '^  [a-zA-Z0-9_-]+:' /home/martinschijf/docker/compose.yml`).
@@ -153,7 +153,7 @@ docker exec home-monitor /usr/local/bin/psql -U postgres -c "SHOW data_directory
 8. Start de Java-applicatie `home-monitor` weer op:
 
 ```bash
-~/repository/repository-run-scripts/run.sh home-monitor
+~/repository/repository-run-scripts/run.sh ms home-monitor
 ```
 
 ## 4. Oude Docker-images opruimen

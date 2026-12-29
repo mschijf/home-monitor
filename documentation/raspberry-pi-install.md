@@ -164,7 +164,7 @@ sudo usermod -aG docker $USER
 
 Log daarna uit en opnieuw in.
 
-## DOCKER-COMPOSE
+### DOCKER-COMPOSE
 
 ```bash
 sudo apt install docker-compose
@@ -194,6 +194,41 @@ CONTAINER ID   IMAGE                COMMAND                  CREATED         STA
 e6d928c7ed02   grafana/grafana      "/run.sh"                3 minutes ago   Up 3 seconds   0.0.0.0:3000->3000/tcp, :::3000->3000/tcp   docker_grafana_1
 8c77b56c8f37   postgres:14-alpine   "docker-entrypoint.s…"   3 minutes ago   Up 3 seconds   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp   home-monitor
 bba1edeb0f07   prom/prometheus      "/bin/prometheus --c…"   3 minutes ago   Up 3 seconds   0.0.0.0:9090->9090/tcp, :::9090->9090/tcp   docker_prometheus_1
+```
+
+
+### Logrotatie instellen 
+Logrotatie instellen, zodat containerlogs niet onbeperkt groeien op de SSD (maximaal `3 × 10 MB = 30 MB` per container):
+
+```bash
+sudo tee /etc/docker/daemon.json > /dev/null <<'EOF'
+{
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  }
+}
+EOF
+sudo systemctl restart docker
+```
+
+Bestaande containers nemen deze limiet pas over nadat ze opnieuw zijn aangemaakt. 
+
+```bash
+docker-compose up -d --force-recreate
+```
+
+Controleren per container:
+
+```bash
+docker inspect --format '{{.Name}}: {{.HostConfig.LogConfig.Config}}' home-monitor docker_grafana_1 docker_prometheus_1
+```
+Je moet nu voor de drie containers het volegden zien:
+```terminaloutput
+/home-monitor: map[max-file:3 max-size:10m]
+/docker_grafana_1: map[max-file:3 max-size:10m]
+/docker_prometheus_1: map[max-file:3 max-size:10m]
 ```
 
 ## POSTGRES
