@@ -420,6 +420,23 @@ java -version
 cat /etc/os-release
 ```
 
+### Automatische beveiligingsupdates (`unattended-upgrades`)
+
+Installeer en activeer `unattended-upgrades` zodat beveiligingsupdates voor Debian 12 (`bookworm`) dagelijks automatisch worden bijgewerkt (zonder over te stappen naar een nieuwe Debian-release en zonder automatische herstart):
+
+```bash
+sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure --priority=low unattended-upgrades
+```
+
+- Externe pakketbronnen (zoals `zulu21-jre` en `speedtest-cli`) vallen standaard buiten `unattended-upgrades` en werk je af en toe zelf bij met `sudo apt update` en `sudo apt upgrade -y`.
+- Logs staan in `/var/log/unattended-upgrades/`.
+- Testen zonder iets te installeren:
+
+```bash
+sudo unattended-upgrade --dry-run --debug
+```
+
 ## IGNORE (NIET MEER NODIG)
 
 ### MONITOR RASPBERRY PI
