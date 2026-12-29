@@ -155,3 +155,20 @@ docker exec home-monitor /usr/local/bin/psql -U postgres -c "SHOW data_directory
 ```bash
 ~/repository/repository-run-scripts/run.sh home-monitor
 ```
+
+## 4. Oude Docker-images opruimen
+
+Na een upgrade blijven vervangen `latest`-images staan als `<none>` (dangling images). Oude images met een expliciete major-tag (zoals `postgres:14-alpine` na een sprong naar `18-alpine`) haal je gericht weg met `docker rmi`. Draaiende containers en `/home/martinschijf/docker/data/*` blijven daarbij onaangeraakt.
+
+```bash
+docker images -a
+docker image prune -f
+docker rmi postgres:<oude-versie>-alpine
+docker system df
+```
+
+Zie je bij `docker system df` onder `Local Volumes` nog ongebruikte oude volumes (`ACTIVE: 0`), dan ruim je die pas op nadat alles stabiel draait:
+
+```bash
+docker volume prune -f
+```
