@@ -30,12 +30,16 @@ class SummaryService {
         val yearStart = LocalDate.of(thisYear, 1, 1).atStartOfDay()
         val todayHour = LocalDateTime.of(thisYear, now.month, now.dayOfMonth, now.hour, 0, 0)
         val prevYearStart = LocalDate.of(prevYear, 1, 1).atStartOfDay()
-        val todayHourPrevYear= LocalDateTime.of(prevYear, now.month, now.dayOfMonth, now.hour, 0, 0)
+        val todayHourPrevYear = LocalDateTime.of(prevYear, now.month, now.dayOfMonth, now.hour, 0, 0)
+        val todayHourTwoYearsAgo = LocalDateTime.of(prevYear-1, now.month, now.dayOfMonth, now.hour, 0, 0)
 
         val actualPreviousYear = repository.getTotalBetweenDates(prevYearStart, yearStart)
         val actualYTDPreviousYear = repository.getTotalBetweenDates(prevYearStart, todayHourPrevYear)
         val actualYTD = repository.getTotalBetweenDates(yearStart, todayHour)
         val remainderPreviousYear = repository.getTotalBetweenDates(todayHourPrevYear, yearStart)
+
+        val actualFullYear = repository.getTotalBetweenDates(todayHourPrevYear, todayHour)
+        val actualFullPrevYear = repository.getTotalBetweenDates(todayHourTwoYearsAgo, todayHourPrevYear)
 
         val hoursInYear = 24 * if (now.toLocalDate().isLeapYear) 366 else 365
         val hoursYTD = ChronoUnit.HOURS.between(yearStart, todayHour)
@@ -57,6 +61,9 @@ class SummaryService {
             actualYTD,
             actualYTDPreviousYear,
             remainderPreviousYear,
+            actualFullYear,
+            actualFullPrevYear,
+
             Prognose(
                 followPreviousYear,
                 extrapolate,

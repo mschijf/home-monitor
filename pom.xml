@@ -6,7 +6,7 @@
 
     <groupId>ms</groupId>
     <artifactId>home-monitor</artifactId>
-    <version>16.0.4</version>
+    <version>16.0.5</version>
     <name>home-monitor</name>
     <description>
         home-monitoring: electricity, water, tado (temperature), heat (stadsverwarming), shelly (thermometer),
@@ -137,6 +137,11 @@
                 <groupId>commons-codec</groupId>
                 <artifactId>commons-codec</artifactId>
                 <version>1.23.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>3.22.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

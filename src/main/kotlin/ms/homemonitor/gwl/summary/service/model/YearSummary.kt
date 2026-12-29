@@ -5,6 +5,8 @@ data class YearSummary(
     val actualYTD: Double,
     val actualYTDPreviousYear: Double,
     val remainderPreviousYear: Double,
+    val actualFullYear: Double,
+    val actualFullPrevYear: Double,
     val prognose: Prognose,
 )
 
