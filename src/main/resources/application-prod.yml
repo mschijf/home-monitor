@@ -11,11 +11,13 @@ spring:
     password: ${home-monitor.datasource.password}
 
 logging:
+  threshold:
+    console: OFF
   file:
     name: /home/martinschijf/application/home-monitor/log.log
   logback:
     rollingpolicy:
-      file-name-pattern: /home/martinschijf/application/home-monitor/log-%d{yyyy-MM-dd}.log.gz
+      file-name-pattern: /home/martinschijf/application/home-monitor/log-%d{yyyy-MM-dd}.%i.log.gz
       max-history: 30
 
 home-monitor:
