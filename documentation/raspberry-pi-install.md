@@ -174,7 +174,19 @@ mkdir docker
 cd docker
 ```
 
-Kopieer de Compose-bestanden (inclusief `prometheus.yml`) vanaf je laptop:
+Maak de datamappen (bind-mounts) aan en zet de juiste eigenaar per container:
+
+```bash
+mkdir -p ~/docker/data/{prometheus,grafana,postgres,loki,alloy}
+
+sudo chown -R 65534:65534 ~/docker/data/prometheus  # nobody
+sudo chown -R 472:472 ~/docker/data/grafana           # grafana
+sudo chown -R 70:70 ~/docker/data/postgres          # postgres (Alpine)
+sudo chown -R 10001:10001 ~/docker/data/loki        # loki
+# ~/docker/data/alloy draait standaard als root (UID 0), dus geen chown nodig
+```
+
+Kopieer de Compose-bestanden (inclusief `prometheus.yml` en `config.alloy`) vanaf je laptop:
 
 ```bash
 scp vanuit home-monitor/docker/*.yml 192.168.2.46:~/docker
@@ -190,14 +202,16 @@ docker-compose up -d
 Controleer met `docker ps` dat alles draait:
 
 ```text
-CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                                       NAMES
-e6d928c7ed02   grafana/grafana      "/run.sh"                3 minutes ago   Up 3 seconds   0.0.0.0:3000->3000/tcp, :::3000->3000/tcp   docker_grafana_1
-8c77b56c8f37   postgres:14-alpine   "docker-entrypoint.s…"   3 minutes ago   Up 3 seconds   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp   home-monitor
-bba1edeb0f07   prom/prometheus      "/bin/prometheus --c…"   3 minutes ago   Up 3 seconds   0.0.0.0:9090->9090/tcp, :::9090->9090/tcp   docker_prometheus_1
+CONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS          PORTS                                       NAMES
+8dae778e692c   grafana/alloy:v1.23.0   "/bin/alloy run --st…"   18 minutes ago   Up 11 minutes                                               docker_alloy_1
+2e96b59b2318   grafana/loki:3          "/usr/bin/loki -conf…"   18 minutes ago   Up 18 minutes   3100/tcp                                    docker_loki_1
+b906ebfce3dc   grafana/grafana         "/run.sh"                15 hours ago     Up 15 hours     0.0.0.0:3000->3000/tcp, :::3000->3000/tcp   docker_grafana_1
+1b52930ea068   postgres:18-alpine      "docker-entrypoint.s…"   15 hours ago     Up 15 hours     0.0.0.0:5432->5432/tcp, :::5432->5432/tcp   home-monitor
+3696c0b0eb17   prom/prometheus         "/bin/prometheus --c…"   15 hours ago     Up 15 hours     0.0.0.0:9090->9090/tcp, :::9090->9090/tcp   docker_prometheus_1
 ```
 
 
-### Logrotatie instellen 
+### Logrotatie instellen
 Logrotatie instellen, zodat containerlogs niet onbeperkt groeien op de SSD (maximaal `3 × 10 MB = 30 MB` per container):
 
 ```bash
@@ -213,7 +227,7 @@ EOF
 sudo systemctl restart docker
 ```
 
-Bestaande containers nemen deze limiet pas over nadat ze opnieuw zijn aangemaakt. 
+Bestaande containers nemen deze limiet pas over nadat ze opnieuw zijn aangemaakt.
 
 ```bash
 docker-compose up -d --force-recreate
@@ -222,14 +236,17 @@ docker-compose up -d --force-recreate
 Controleren per container:
 
 ```bash
-docker inspect --format '{{.Name}}: {{.HostConfig.LogConfig.Config}}' home-monitor docker_grafana_1 docker_prometheus_1
+docker inspect --format '{{.Name}}: {{.HostConfig.LogConfig.Config}}' home-monitor docker_grafana_1 docker_prometheus_1 docker_loki_1 docker_alloy_1
 ```
-Je moet nu voor de drie containers het volegden zien:
+Je moet nu voor alle vijf containers het volgende zien:
 ```terminaloutput
 /home-monitor: map[max-file:3 max-size:10m]
 /docker_grafana_1: map[max-file:3 max-size:10m]
 /docker_prometheus_1: map[max-file:3 max-size:10m]
+/docker_loki_1: map[max-file:3 max-size:10m]
+/docker_alloy_1: map[max-file:3 max-size:10m]
 ```
+
 
 ## POSTGRES
 
@@ -406,6 +423,66 @@ Resultaat ophalen (duurt 10–20 seconden):
 ```bash
 speedtest --json
 ```
+
+## GRAFANA DATASOURCES & EXPLORE-QUERIES
+
+Indien mogelijk, zet dan de backup van grafana terug. (zie [Back-up en herstel van PostgreSQL (`home-monitor`) en Grafana](raspberry-pi-backup.md)). Die zorgt er ook voor dat de datasources in grafana worden goedgezet. Mocht dat niet lukken of kunnen, dan hieronder een beschrijving van het instellen van de gebruikte datasources.
+
+
+Alle services draaien in hetzelfde Docker Compose-netwerk, dus Grafana spreekt ze aan op hun servicenaam uit `compose.yml` (niet op `localhost`). Je voegt ze toe via **Connections → Data sources → Add data source** en sluit elke koppeling af met **Save & test**.
+
+| Datasource | Type in Grafana | URL / Host | Opmerking |
+| :--- | :--- | :--- | :--- |
+| **Loki** | Loki | `http://loki:3100` | Logs uit `~/application/home-monitor` via Alloy |
+| **PostgreSQL** | PostgreSQL | `home-monitor:5432` (of `postgres:5432`) | Gebruiker `postgres`, wachtwoord uit `POSTGRES_PASSWORD` |
+| **Prometheus** | Prometheus | `http://prometheus:9090` | Metrics uit je Prometheus-stack |
+| **REST API** | Infinity (`yesoreyeram-infinity-datasource`) | Basis-URL optioneel (per panel instelbaar) | Al geïnstalleerd via `GF_INSTALL_PLUGINS` |
+
+### 1. Loki koppelen
+1. Kies **Loki** als datasource.
+2. Vul bij **URL** `http://loki:3100` in.
+3. Klik op **Save & test**.
+
+### 2. PostgreSQL koppelen
+1. Kies **PostgreSQL** als datasource.
+2. Vul bij **Host URL** `home-monitor:5432` in (of de servicenaam `postgres:5432`).
+3. Vul bij **Database name** de naam van je database in (standaard `postgres` als je geen `POSTGRES_DB` hebt gezet).
+4. Vul bij **Username** `postgres` in en bij **Password** dezelfde waarde als `POSTGRES_PASSWORD` in `compose.yml`.
+5. Zet **TLS/SSL Mode** op `disable` (standaard binnen het lokale Docker-netwerk).
+6. Kies bij **Version** de hoogste beschikbare PostgreSQL-versie in de dropdown en klik op **Save & test**.
+
+### 3. Prometheus koppelen
+1. Kies **Prometheus** als datasource.
+2. Vul bij **Prometheus server URL** `http://prometheus:9090` in.
+3. Klik op **Save & test**.
+
+### 4. REST-interfaces koppelen (Infinity)
+De plugin `yesoreyeram-infinity-datasource` wordt via `GF_INSTALL_PLUGINS` in `compose.yml` automatisch meegeleverd.
+
+1. Kies **Infinity** als datasource.
+2. Laat **URL** eventueel leeg als je meerdere REST-endpoints aanroept, of vul een vaste basis-URL in (bijvoorbeeld `http://<host-of-servicenaam>:<poort>`).
+3. Stel onder **Authentication** eventueel een API-key, Bearer token of Basic Auth in als je endpoint daarom vraagt.
+4. Klik op **Save & test** en kies in een panel bij **Type** voor `JSON`, **Source** voor `URL` en vul het volledige endpoint-pad in.
+
+### 5. Vaste Explore-queries voor Loki
+Open **Explore**, selecteer **Loki** en gebruik een van deze queries:
+
+```logql
+# Alle foutmeldingen (inclusief samengevoegde Kotlin/Java stacktrace)
+{job="home-monitor", level="ERROR"}
+
+# Waarschuwingen en fouten samen
+{job="home-monitor", level=~"WARN|ERROR"}
+
+# Gedrag rond één meter of koppeling volgen (bijv. water)
+{job="home-monitor"} |= "water"
+
+# Alleen fouten rond HomeWizard Water
+{job="home-monitor", level="ERROR"} |= "HomeWizard Water"
+```
+
+Klik bij een gevonden `ERROR`-regel op het menu (drie puntjes) en kies **Show context** om direct de logregels vlak vóór en ná de fout te bekijken.
+
 
 ## ONDERHOUD & SUPPORT (OS en JAVA 21)
 

@@ -10,6 +10,14 @@ spring:
     user: ${home-monitor.datasource.username}
     password: ${home-monitor.datasource.password}
 
+logging:
+  file:
+    name: /home/martinschijf/application/home-monitor/log.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: /home/martinschijf/application/home-monitor/log-%d{yyyy-MM-dd}.log.gz
+      max-history: 30
+
 home-monitor:
 #  tuya:
 #    clientId: defined_in_secrets

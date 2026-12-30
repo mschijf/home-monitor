@@ -1,0 +1,48 @@
+local.file_match "home_monitor" {
+  path_targets = [
+    {
+      __path__ = "/var/log/home-monitor/*.log",
+      job      = "home-monitor",
+    },
+  ]
+}
+
+loki.source.file "home_monitor" {
+  targets    = local.file_match.home_monitor.targets
+  forward_to = [loki.process.kotlin_logs.receiver]
+}
+
+loki.process "kotlin_logs" {
+  // Voegt de lege regel + volledige Kotlin/Java stacktrace samen met de startregel
+  stage.multiline {
+    firstline     = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}"
+    max_wait_time = "3s"
+  }
+
+  // Haalt timestamp en loglevel uit de eerste regel van elke entry
+  stage.regex {
+    expression = "^(?P<ts>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d+[+-]\\d{2}:\\d{2})\\s+(?P<level>[A-Z]+)\\s+"
+  }
+
+  // Gebruikt de echte applicatietijd in plaats van het moment van inlezen
+  stage.timestamp {
+    source = "ts"
+    format = "2006-01-02T15:04:05.000-07:00"
+  }
+
+  // Zet level (INFO, WARN, ERROR) als label zodat je in Grafana makkelijk filtert
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
