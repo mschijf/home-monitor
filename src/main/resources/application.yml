@@ -78,9 +78,6 @@ home-monitor:
       script: ${home-monitor.mock-location}/backup.sh
       keepWeeks: 4
 
-  log:
-    location: ${home-monitor.mock-location}/log.log
-
   scheduler:
     electricity:
       detailed: "-"

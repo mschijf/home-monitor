@@ -40,21 +40,6 @@ class ApiDefinitions {
     }
 
     @Bean
-    fun logGroup(): GroupedOpenApi? {
-        return GroupedOpenApi.builder()
-            .group("log")
-            .displayName("log")
-            .addOpenApiCustomizer { openApi: OpenAPI? ->
-                openApi!!.info = Info()
-                    .title("v1")
-                    .description("Log API")
-                    .version("1.0")
-            }
-            .pathsToMatch("/log/**")
-            .build()
-    }
-
-    @Bean
     fun testGroup(): GroupedOpenApi? {
         return GroupedOpenApi.builder()
             .group("test")
