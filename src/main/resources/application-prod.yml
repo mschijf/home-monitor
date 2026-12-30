@@ -69,4 +69,4 @@ home-monitor:
       dropboxFreeSpace: 0 20 1-23/2 * * *
 
   log:
-    location: /home/martinschijf/application/home-monitor/log
+    location: /home/martinschijf/application/home-monitor/log.log

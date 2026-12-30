@@ -79,7 +79,7 @@ home-monitor:
       keepWeeks: 4
 
   log:
-    location: ${home-monitor.mock-location}/log
+    location: ${home-monitor.mock-location}/log.log
 
   scheduler:
     electricity:
