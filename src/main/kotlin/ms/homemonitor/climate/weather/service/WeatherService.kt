@@ -21,6 +21,7 @@ class WeatherService(
     private val zoneId = ZoneId.of("Europe/Berlin")
 
     fun processMeasurement() {
+        log.info("Fetching weather data")
         try {
             val weatherResponse = weatherClient.getCurrentWeather()
             val conditionText = weatherResponse.current.condition.text.let {

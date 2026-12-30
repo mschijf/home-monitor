@@ -4,6 +4,7 @@ import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import ms.homemonitor.system.SystemProperties
 import ms.homemonitor.system.cliclient.*
 import ms.homemonitor.system.repository.*
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -21,6 +22,8 @@ class SystemService(
     private val speedTestClient: SpeedTestClient,
     private val speedTestStatsRepository: SpeedTestStatsRepository,
 ) {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     fun processMeasurement() {
         val data = systemTemperatureClient.getSystemTemperature()
@@ -50,6 +53,11 @@ class SystemService(
             downloadJitter = data.download.latency.jitter,
             uploadJitter = data.upload.latency.jitter,
         ))
+        log.info("Fetching speedtest data, download: (${data.download.bandwidth.toDouble()})")
+        log.info("Fetching speedtest data, upload: (${data.upload.bandwidth.toDouble()})")
+        log.info("Fetching speedtest data, ping high: ${data.ping.high}")
+        log.info("Fetching speedtest data, ping low: ${data.ping.low}")
+        log.info("Fetching speedtest data, ping latency: ${data.ping.latency}")
     }
 
     fun processDbStats() {
@@ -70,11 +78,14 @@ class SystemService(
             .groupBy { (it.dateTime.year % 10) * 100 + it.dateTime.month.value }
             .filter{ it.value.size > 1}
 
+        var deleteCount = 0
         oldBackupsPerMonth.values.forEach { monthList ->
             monthList.sortedBy { it.dateTime }.dropLast(1).forEach { dropboxRecord ->
                 dropboxClient.deleteFile(dropboxRecord.fileName)
+                deleteCount++
             }
         }
+        log.info("Cleaned up $deleteCount backup file(s)")
     }
 
     fun processBackupStats() {
@@ -89,6 +100,7 @@ class SystemService(
             entity.freeSpace = freeSpace
             backupStatsRepository.saveAndFlush(entity)
         }
+        log.info("Fetching dropbox stats. Free space: $freeSpace, last backup file size: ${stats.last().fileSize} ")
     }
 
 }

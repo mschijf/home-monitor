@@ -1,6 +1,7 @@
 spring:
   application:
     name: home-monitoring
+    version: "@project.version@"
   main:
     banner-mode: off
   jpa:

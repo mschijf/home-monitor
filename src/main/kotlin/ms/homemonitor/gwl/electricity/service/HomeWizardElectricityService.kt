@@ -34,6 +34,7 @@ class HomeWizardElectricityService(
             val homeWizardElectricityData = homeWizardElectricityClient.getHomeWizardElectricityData()
             setMetrics(homeWizardElectricityData)
             if (persistentStore) {
+                log.info ("Fetching homeWizardElectricityData to store")
                 electricityRepository.saveAndFlush(
                     ElectricityEntity(
                         time = now,

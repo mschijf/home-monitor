@@ -25,6 +25,7 @@ class TadoService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun processMeasurement() {
+        log.info("Fetching data from tado zones")
         try {
             val now = LocalDateTime.now()
             tadoClient.getAllZones().zoneStates.forEach { (zoneId, tadoInside) ->
@@ -70,6 +71,7 @@ class TadoService(
     fun processDeviceInfo() {
         tadoClient.getTadoZones().forEach { zone ->
             zone.devices.forEach { device ->
+                log.info("Device info for ${device.serialNo} in ${zone.name}: ${device.batteryState}")
                 tadoDeviceStateRepository.saveAndFlush(
                     TadoDeviceStateEntity(
                         serialNumber = device.serialNo,

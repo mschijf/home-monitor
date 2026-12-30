@@ -43,6 +43,7 @@ class HomeWizardWaterService(
             val homeWizardWaterData = homeWizardWaterClient.getHomeWizardWaterData()
             setMetrics(homeWizardWaterData)
             if (persistentStore) {
+                log.info ("Fetching homeWizardWaterData to store")
                 waterRepository.saveAndFlush(
                     WaterEntity(
                         time = now,

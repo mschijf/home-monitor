@@ -5,6 +5,7 @@ import ms.homemonitor.common.tools.utcTimeToLocalTime
 import ms.homemonitor.climate.shelly.repository.ShellyRepository
 import ms.homemonitor.climate.shelly.repository.model.ShellyEntity
 import ms.homemonitor.climate.shelly.restclient.ShellyClient
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -16,8 +17,10 @@ class ShellyService(
 ) {
 
     private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val log = LoggerFactory.getLogger(javaClass)
 
     fun processMeasurement() {
+        log.info("Fetching Shely data")
         try {
             val now = LocalDateTime.now()
             val shellyResponse = shellyClient.getShellyThermometerData()

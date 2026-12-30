@@ -6,6 +6,7 @@ import ms.homemonitor.climate.tado.repository.TadoHourAggregateRepository
 import ms.homemonitor.climate.tado.repository.model.TadoHourAggregateEntity
 import ms.homemonitor.climate.tado.restclient.TadoClient
 import ms.homemonitor.climate.tado.service.model.TadoDayReportTimeUnit
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -16,7 +17,10 @@ class TadoDayReportService(
     private val tadoClient: TadoClient,
     private val tadoHourAggregateRepository: TadoHourAggregateRepository,) {
 
+    private val log = LoggerFactory.getLogger(javaClass)
+
     fun processHourAggregateMeasurement(day:LocalDate = LocalDate.now()) {
+        log.info("Starting to get the hour aggregration results")
         getHourList(day).forEach { tadoHour ->
             try {
                 tadoHourAggregateRepository.saveAndFlush(
