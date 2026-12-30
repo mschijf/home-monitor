@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 backuptime=$(date +%Y%m%d_%H%M%S)
 backupdir=/tmp/grafana-backup
@@ -7,11 +10,11 @@ dropbox_dir="Backup/grafana"
 cutoff=$(date -d "28 days ago" +%Y%m%d)
 
 mkdir -p "$backupdir"
+trap 'docker start docker_grafana_1 >/dev/null 2>&1 || true; rm -rf "$backupdir"' EXIT
 cd "$backupdir"
 
 docker stop docker_grafana_1 > /dev/null
-sudo cp /home/martinschijf/docker/data/grafana/grafana.db "$backupdir/grafana.db"
-sudo chown "$(id -u):$(id -g)" "$backupdir/grafana.db"
+docker cp docker_grafana_1:/var/lib/grafana/grafana.db "$backupdir/grafana.db"
 docker start docker_grafana_1 > /dev/null
 
 tar -czf backup.tar.gz ./grafana.db
@@ -29,6 +32,3 @@ dropbox_target="${dropbox_dir}/${backuptime}_grafana"
             ;;
     esac
 done
-
-rm -f "$backupdir/backup.tar.gz" "$backupdir/grafana.db"
-rmdir "$backupdir"
