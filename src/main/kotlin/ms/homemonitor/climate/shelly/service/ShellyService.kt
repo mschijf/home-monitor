@@ -20,10 +20,10 @@ class ShellyService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun processMeasurement() {
-        log.info("Fetching Shely data")
         try {
             val now = LocalDateTime.now()
             val shellyResponse = shellyClient.getShellyThermometerData()
+            log.info("Shelly - updated: ${shellyResponse.data.deviceStatus.updated}")
             shellyRepository.saveAndFlush(
                 ShellyEntity(
                     time = now,

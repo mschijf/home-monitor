@@ -66,8 +66,10 @@ class SystemService(
     }
 
     fun executeBackup() {
+        log.info("Starting backup")
         val data = backupClient.executeBackup()
         measurement.setDoubleGauge("homeMonitorBackupSize", data.fileSize.toDouble())
+        log.info("Backup done --> ${data.fileName} with size ${data.fileSize}")
     }
 
     fun cleanUp(keepWeekDetails: Int = systemProperties.backup.keepWeeks) {

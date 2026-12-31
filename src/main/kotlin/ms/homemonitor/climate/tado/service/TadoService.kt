@@ -25,10 +25,11 @@ class TadoService(
     private val log = LoggerFactory.getLogger(javaClass)
 
     fun processMeasurement() {
-        log.info("Fetching data from tado zones")
         try {
             val now = LocalDateTime.now()
-            tadoClient.getAllZones().zoneStates.forEach { (zoneId, tadoInside) ->
+            val allZoneStates = tadoClient.getAllZones().zoneStates
+            log.info("Received ${allZoneStates.size} from Tado")
+            allZoneStates.forEach { (zoneId, tadoInside) ->
                 tadoRepository.saveAndFlush(
                     TadoEntity(
                         time = now,

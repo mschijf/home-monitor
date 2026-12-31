@@ -48,6 +48,7 @@ class TadoClient(
     private inline fun <reified T : Any>getTadoObjectViaRest(endPoint: String): T  {
         var response = getForEntityWithHeader<T>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = false))
         if (response.statusCode == HttpStatus.UNAUTHORIZED) {
+            log.info("Needed new authorization while requesting $endPoint as object")
             response = getForEntityWithHeader<T>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = true))
         }
         return response.body ?: throw HomeMonitorException(response.toString(), NullPointerException())
@@ -56,6 +57,7 @@ class TadoClient(
     private fun getTadoResponseAsStringViaRest(endPoint: String): String  {
         var response = getForEntityWithHeader<String>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = false))
         if (response.statusCode == HttpStatus.UNAUTHORIZED) {
+            log.info("Needed new authorization while requesting $endPoint as string")
             response = getForEntityWithHeader<String>(endPoint, tadoAccessToken.getTadoAccessToken(refresh = true))
         }
         return response.body!!

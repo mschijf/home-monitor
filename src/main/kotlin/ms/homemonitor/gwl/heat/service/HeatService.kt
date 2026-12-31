@@ -32,7 +32,7 @@ class HeatService(
             val kamstGatewayHeatData = kamstGatewayHeatClient.getKamstGatewayHeatData()
             setMetrics(kamstGatewayHeatData)
             if (persistentStore) {
-                log.info ("Fetching kamstGatewayHeatData to store")
+                log.info("Heat meter - hour counter: ${kamstGatewayHeatData.hourCounter}")
                 heatRepository.saveAndFlush(
                     HeatEntity(
                         time = now,
