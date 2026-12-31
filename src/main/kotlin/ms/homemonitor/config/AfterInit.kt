@@ -1,20 +1,15 @@
 package ms.homemonitor.config
 
-import ms.homemonitor.common.admin.repository.AdminRepositoryTool
-import ms.homemonitor.common.admin.repository.model.AdminKey
+import ms.homemonitor.common.tools.micrometer.MicroMeterMeasurement
 import org.springframework.context.ApplicationListener
 import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.stereotype.Component
-import java.time.LocalDateTime
 
 @Component
 class AfterInit(
-    private val adminRepositoryTool: AdminRepositoryTool
-): ApplicationListener<ContextRefreshedEvent> {
+    private val measurement: MicroMeterMeasurement, ): ApplicationListener<ContextRefreshedEvent> {
 
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
-        adminRepositoryTool
-            .updateAdminTimestampRecord(AdminKey.LAST_STARTUP_TIME, LocalDateTime.now())
+        measurement.increaseCounter("application.startup")
     }
-
 }
