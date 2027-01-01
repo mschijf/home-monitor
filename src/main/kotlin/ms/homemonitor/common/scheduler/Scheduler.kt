@@ -3,12 +3,12 @@ package ms.homemonitor.common.scheduler
 import ms.homemonitor.gwl.electricity.service.HomeWizardElectricityService
 import ms.homemonitor.gwl.heat.service.HeatService
 import ms.homemonitor.climate.shelly.service.ShellyService
-import ms.homemonitor.gwl.smartplug.service.SmartPlugService
 import ms.homemonitor.system.service.SystemService
 import ms.homemonitor.climate.tado.service.TadoDayReportService
 import ms.homemonitor.climate.tado.service.TadoService
 import ms.homemonitor.gwl.water.service.HomeWizardWaterService
 import ms.homemonitor.climate.weather.service.WeatherService
+import ms.homemonitor.gwl.smartplug.service.SmartPlugService
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.LocalDate
@@ -55,7 +55,7 @@ class Scheduler(
     // Smartplug
     //-----------------------------------------------------------------------------------------------------------------
     @Scheduled(cron = "\${home-monitor.scheduler.smartPlug.regular}")
-    fun retrieveSmartPlugData()  = runSafely { smartPlugService.processMeasurement() }
+    fun retrieveLocalSmartPlugData()  = runSafely { smartPlugService.processMeasurement() }
 
     //-----------------------------------------------------------------------------------------------------------------
     // System

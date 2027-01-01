@@ -34,7 +34,7 @@ class HomeWizardElectricityService(
             val homeWizardElectricityData = homeWizardElectricityClient.getHomeWizardElectricityData()
             setMetrics(homeWizardElectricityData)
             if (persistentStore) {
-                log.info("P1 electricity meter - wifi strength: ${homeWizardElectricityData.wifiStrength}")
+                log.debug("P1 electricity meter - wifi strength: ${homeWizardElectricityData.wifiStrength}")
                 electricityRepository.saveAndFlush(
                     ElectricityEntity(
                         time = now,

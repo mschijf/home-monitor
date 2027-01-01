@@ -67,6 +67,14 @@ home-monitor:
     location: Nieuwegein
     apiKey: not_for_dev
 
+  tuyalocal:
+    tinyTuyaCmd: python3 /Users/martinschijf/Prive/tuya/oneplug.py
+    plugs:
+      - name: "TV Meubel"
+        id: not_for_dev
+        ip: not_for_dev
+        key: not_for_dev
+
   system:
     cpuTemperatureCmd: cat ${home-monitor.mock-location}/sys_class_thermal_thermal_zone0_temp
     gpuTemperatureCmd: ${home-monitor.mock-location}/vcgencmd.sh measure_temp

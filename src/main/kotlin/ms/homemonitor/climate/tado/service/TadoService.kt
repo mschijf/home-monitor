@@ -28,7 +28,7 @@ class TadoService(
         try {
             val now = LocalDateTime.now()
             val allZoneStates = tadoClient.getAllZones().zoneStates
-            log.info("Received ${allZoneStates.size} from Tado")
+            log.info("Received ${allZoneStates.size} zoneStates from Tado")
             allZoneStates.forEach { (zoneId, tadoInside) ->
                 tadoRepository.saveAndFlush(
                     TadoEntity(

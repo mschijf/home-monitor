@@ -43,7 +43,7 @@ class HomeWizardWaterService(
             val homeWizardWaterData = homeWizardWaterClient.getHomeWizardWaterData()
             setMetrics(homeWizardWaterData)
             if (persistentStore) {
-                log.info("Water meter - wifi strength: ${homeWizardWaterData.wifiStrength}")
+                log.debug("Water meter - wifi strength: ${homeWizardWaterData.wifiStrength}")
                 waterRepository.saveAndFlush(
                     WaterEntity(
                         time = now,

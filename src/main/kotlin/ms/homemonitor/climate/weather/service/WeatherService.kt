@@ -23,7 +23,7 @@ class WeatherService(
     fun processMeasurement() {
         try {
             val weatherResponse = weatherClient.getCurrentWeather()
-            log.info("Weather API - last updated: ${weatherResponse.current.last_updated}")
+            log.debug("Weather API - last updated: ${weatherResponse.current.last_updated}")
             val conditionText = weatherResponse.current.condition.text.let {
                 if (it.length > 64) {
                     log.warn("Current weather condition '$it' is too big, truncating")

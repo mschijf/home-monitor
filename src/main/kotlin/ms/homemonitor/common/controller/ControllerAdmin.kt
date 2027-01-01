@@ -9,9 +9,9 @@ import ms.homemonitor.gwl.heat.restclient.KamstGatewayHeatClient
 import ms.homemonitor.gwl.heat.restclient.model.KamstGatewayHeatData
 import ms.homemonitor.climate.shelly.restclient.ShellyClient
 import ms.homemonitor.climate.shelly.restclient.model.ShellyThermometerData
-import ms.homemonitor.gwl.smartplug.restclient.TuyaClient
-import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataDetail
-import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterData
+import ms.homemonitor.gwl.smartplugtuyaapi.restclient.TuyaClient
+import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDataDetail
+import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDeviceMasterData
 import ms.homemonitor.system.cliclient.DropboxClient
 import ms.homemonitor.system.cliclient.PingClient
 import ms.homemonitor.system.cliclient.SpeedTestClient
@@ -34,6 +34,8 @@ import ms.homemonitor.gwl.water.service.HomeWizardWaterService
 import ms.homemonitor.gwl.water.service.model.ShowerSession
 import ms.homemonitor.climate.weather.restclient.WeatherApiClient
 import ms.homemonitor.climate.weather.restclient.model.WeatherApiCurrentData
+import ms.homemonitor.gwl.smartplug.restclient.TuyaPlugLocalClient
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaPlugResponse
 import org.springframework.http.HttpStatus
 import org.springframework.ui.ModelMap
 import org.springframework.web.bind.annotation.*
@@ -60,6 +62,7 @@ class ControllerAdmin(
     private val pingClient: PingClient,
     private val speedTestClient: SpeedTestClient,
     private val kamstGatewayHeatClient: KamstGatewayHeatClient,
+    private val tuyaPlugLocalClient: TuyaPlugLocalClient,
 ) {
 
     private val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
@@ -218,6 +221,16 @@ class ControllerAdmin(
 
         val date = parseDate(dateString)
         return tuyaClient.getTuyaData(deviceId, date.atStartOfDay(), date.atStartOfDay().plusHours(24))
+    }
+
+    @Tag(name="5a. Tuya Local")
+    @GetMapping("/admin/tuyalocal/dps")
+    fun getTuyaDpsData(
+        @RequestParam(name = "id", required = true) idParam: String,
+        @RequestParam(name = "ip", required = true) ipParam: String,
+        @RequestParam(name = "key", required = true) keyParam: String,
+    ): TuyaPlugResponse {
+        return tuyaPlugLocalClient.getTuyaLocalData(idParam, ipParam, keyParam)
     }
 
     @Tag(name="6. System")

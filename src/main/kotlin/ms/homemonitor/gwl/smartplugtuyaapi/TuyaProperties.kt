@@ -1,4 +1,4 @@
-package ms.homemonitor.gwl.smartplug
+package ms.homemonitor.gwl.smartplugtuyaapi
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 

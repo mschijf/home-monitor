@@ -1,4 +1,4 @@
-package ms.homemonitor.gwl.smartplug.restclient.model
+package ms.homemonitor.gwl.smartplugtuyaapi.restclient.model
 
 data class TuyaDeviceMasterDataResponse(
     val result: List<TuyaDeviceMasterData>?,

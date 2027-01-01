@@ -1,6 +1,6 @@
 package ms.homemonitor.system.cliclient
 
-import ms.homemonitor.system.cliclient.commandline.CommandExecutor
+import ms.homemonitor.common.commandline.CommandExecutor
 import ms.homemonitor.system.SystemProperties
 import ms.homemonitor.system.cliclient.model.SpeedTestResultModel
 import org.slf4j.LoggerFactory
