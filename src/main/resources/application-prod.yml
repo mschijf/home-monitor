@@ -22,7 +22,7 @@ logging:
 
 home-monitor:
   tuyalocal:
-    tinyTuyaCmd: ~/tinytuya/venv/bin/python oneplug.py
+    tinyTuyaCmd: /home/martinschijf/tinytuya/venv/bin/python /home/martinschijf/tinytuya/oneplug.py
   #    plugs: defined_in_secrets
 
 #  tuya:

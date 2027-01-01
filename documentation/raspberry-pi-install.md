@@ -24,6 +24,7 @@ Hieronder volgt de installatie vanaf scratch wanneer dat nodig mocht zijn.
 - [DROPBOX SCRIPT](#dropbox-script)
 - [BACKUP SCRIPTS](#backup-scripts)
 - [CRONTAB](#crontab)
+- [TINYTUYA (PYTHON)](#tinytuya-python)
 - [INSTALL OOKLA'S SPEEDTEST.CLI](#install-ooklas-speedtestcli)
 - [ONDERHOUD & SUPPORT (OS en JAVA 21)](#onderhoud--support-os-en-java-21)
 - [IGNORE (NIET_MEER_NODIG)](#ignore-niet-meer-nodig)
@@ -401,6 +402,45 @@ scp crontab_pi pi:~/home-monitor-backup-script
 Op de pi:
 ```bash
 crontab ~/home-monitor-backup-script/crontab_pi
+```
+
+## TINYTUYA (PYTHON)
+
+Nodig voor het lokaal uitlezen van Tuya slimme stekkers vanuit de `home-monitor` applicatie. Op Raspberry Pi OS (`bookworm`) is een virtuele omgeving (`venv`) verplicht om pakketconflicten met het besturingssysteem te voorkomen.
+
+1. Installeer `python3-venv` en `python3-pip` op de Pi:
+
+```bash
+sudo apt update
+sudo apt install -y python3-venv python3-pip
+```
+
+2. Maak de map `~/tinytuya` aan en initialiseer de virtuele omgeving (`venv`):
+
+```bash
+mkdir -p ~/tinytuya
+cd ~/tinytuya
+python3 -m venv venv
+```
+
+3. Installeer `tinytuya` binnen deze virtuele omgeving:
+
+```bash
+~/tinytuya/venv/bin/pip install tinytuya
+```
+
+4. Kopieer het uitleesscript vanaf je laptop naar de Pi:
+
+```bash
+cd ~/Prive/home-monitor/home-monitor-scripts/
+scp oneplug.py pi:~/tinytuya
+```
+
+5. Controleer of de installatie en het script werken:
+
+```bash
+~/tinytuya/venv/bin/python -c "import tinytuya; print(tinytuya.version)"
+~/tinytuya/venv/bin/python ~/tinytuya/oneplug.py --id <DEVICE_ID> --ip <IP_ADRES> --key '<LOCAL_KEY>'
 ```
 
 ## INSTALL OOKLA'S SPEEDTEST.CLI
