@@ -1,4 +1,4 @@
-package ms.homemonitor.gwl.smartplugtuyaapi.restclient.model
+package ms.homemonitor.gwl.smartplug.restclient.model
 
 import com.fasterxml.jackson.annotation.JsonProperty
 

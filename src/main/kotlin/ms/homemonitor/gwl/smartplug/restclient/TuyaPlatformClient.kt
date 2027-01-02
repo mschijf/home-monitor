@@ -1,11 +1,11 @@
-package ms.homemonitor.gwl.smartplugtuyaapi.restclient
+package ms.homemonitor.gwl.smartplug.restclient
 
 import ms.homemonitor.common.HomeMonitorException
-import ms.homemonitor.gwl.smartplugtuyaapi.TuyaProperties
-import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDataDetail
-import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDataResponse
-import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDeviceMasterData
-import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaDeviceMasterDataResponse
+import ms.homemonitor.gwl.smartplug.TuyaPlatformProperties
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataDetail
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDataResponse
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterData
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaDeviceMasterDataResponse
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -21,13 +21,13 @@ import java.time.ZoneId
  */
 
 @Service
-class TuyaClient(
+class TuyaPlatformClient(
     private val restClient: RestClient,
-    private val tuyaProperties: TuyaProperties,
+    private val tuyaPlatformProperties: TuyaPlatformProperties,
     private val tuyaBodyMap: TuyaBodyMap
 ) {
 
-    private val log = LoggerFactory.getLogger(TuyaClient::class.java)
+    private val log = LoggerFactory.getLogger(TuyaPlatformClient::class.java)
 
 
     private inline fun <reified T : Any>getForEntityWithHeader(endPoint: String, bodyMap: HttpHeaders): ResponseEntity<T> {
@@ -52,7 +52,7 @@ class TuyaClient(
         val bodyMap = tuyaBodyMap.getBodyMapForQuery(url)
 
         try {
-            val deviceUrl = tuyaProperties.baseRestUrl + url
+            val deviceUrl = tuyaPlatformProperties.baseRestUrl + url
 //            val dataResponse = restTemplate.getTuyaForEntityWithHeader<TuyaDataResponse>(deviceUrl, HttpEntity(bodyMap))
             val dataResponse = getForEntityWithHeader<TuyaDataResponse>(deviceUrl, bodyMap)
             if (dataResponse.body?.success?:false) {
@@ -75,7 +75,7 @@ class TuyaClient(
         val bodyMap = tuyaBodyMap.getBodyMapForQuery(url)
 
         try {
-            val deviceUrl = tuyaProperties.baseRestUrl + url
+            val deviceUrl = tuyaPlatformProperties.baseRestUrl + url
 //            val dataResponse = restTemplate.getTuyaForEntityWithHeader<TuyaDeviceMasterDataResponse>(deviceUrl, HttpEntity(bodyMap))
             val dataResponse = getForEntityWithHeader<TuyaDeviceMasterDataResponse>(deviceUrl, bodyMap)
             if (dataResponse.body?.success?:false) {

@@ -1,8 +1,8 @@
-package ms.homemonitor.gwl.smartplug.restclient
+package ms.homemonitor.gwl.smartplug.cliclient
 
 import ms.homemonitor.common.commandline.CommandExecutor
 import ms.homemonitor.gwl.smartplug.TuyaLocalProperties
-import ms.homemonitor.gwl.smartplug.restclient.model.TuyaPlugResponse
+import ms.homemonitor.gwl.smartplug.cliclient.model.TuyaPlugResponse
 import org.springframework.stereotype.Service
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.ObjectMapper
@@ -10,7 +10,7 @@ import tools.jackson.module.kotlin.jsonMapper
 import tools.jackson.module.kotlin.readValue
 
 @Service
-class TuyaPlugLocalClient(
+class TuyaLocalClient(
     private val commandExecutor: CommandExecutor,
     private val tuyaLocalProperties: TuyaLocalProperties,
 ) {

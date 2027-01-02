@@ -1,7 +1,7 @@
 package ms.homemonitor.gwl.smartplug.service
 
 import ms.homemonitor.common.HomeMonitorException
-import ms.homemonitor.gwl.smartplug.restclient.model.TuyaPlugResponse
+import ms.homemonitor.gwl.smartplug.cliclient.model.TuyaPlugResponse
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.max

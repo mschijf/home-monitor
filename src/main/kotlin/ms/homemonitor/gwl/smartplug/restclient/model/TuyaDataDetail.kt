@@ -1,4 +1,4 @@
-package ms.homemonitor.gwl.smartplugtuyaapi.restclient.model
+package ms.homemonitor.gwl.smartplug.restclient.model
 
 data class TuyaDataDetail(
     val code: String,

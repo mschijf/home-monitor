@@ -1,9 +1,9 @@
-package ms.homemonitor.gwl.smartplugtuyaapi.restclient
+package ms.homemonitor.gwl.smartplug.restclient
 
 import ms.homemonitor.common.HomeMonitorException
 import ms.homemonitor.common.tools.TimedCache
-import ms.homemonitor.gwl.smartplugtuyaapi.TuyaProperties
-import ms.homemonitor.gwl.smartplugtuyaapi.restclient.model.TuyaAuthResponse
+import ms.homemonitor.gwl.smartplug.TuyaPlatformProperties
+import ms.homemonitor.gwl.smartplug.restclient.model.TuyaAuthResponse
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
@@ -23,7 +23,7 @@ import javax.crypto.spec.SecretKeySpec
 @Service
 class TuyaBodyMap(
     private val restClient: RestClient,
-    private val tuyaProperties: TuyaProperties,
+    private val tuyaPlatformProperties: TuyaPlatformProperties,
 ) {
 
     private val cachedAccessToken = TimedCache<String>()
@@ -38,16 +38,16 @@ class TuyaBodyMap(
 //        val bodyMap: MultiValueMap<String, String> = LinkedMultiValueMap()
         val bodyMap = HttpHeaders()
         bodyMap.add("sign_method", "HMAC-SHA256")
-        bodyMap.add("client_id", tuyaProperties.clientId)
+        bodyMap.add("client_id", tuyaPlatformProperties.clientId)
         bodyMap.add("t", tuyaTime.toString())
         bodyMap.add("mode", "cors")
         bodyMap.add("Content-Type", "application/json")
         if (useAccessToken) {
             val accessToken = getTuyaAccessToken()
-            bodyMap.add("sign", getHmacSha256("${tuyaProperties.clientId}${accessToken}${tuyaTime}", HttpMethod.GET, url))
+            bodyMap.add("sign", getHmacSha256("${tuyaPlatformProperties.clientId}${accessToken}${tuyaTime}", HttpMethod.GET, url))
             bodyMap.add("access_token", accessToken)
         } else {
-            bodyMap.add("sign", getHmacSha256("${tuyaProperties.clientId}${tuyaTime}", HttpMethod.GET, url))
+            bodyMap.add("sign", getHmacSha256("${tuyaPlatformProperties.clientId}${tuyaTime}", HttpMethod.GET, url))
         }
         return bodyMap
     }
@@ -73,7 +73,7 @@ class TuyaBodyMap(
         val bodyMap = getBody(url, useAccessToken = false)
 
         try {
-            val deviceUrl = tuyaProperties.baseRestUrl + url
+            val deviceUrl = tuyaPlatformProperties.baseRestUrl + url
 //            val response = restTemplate.getForEntityWithHeader<TuyaAuthResponse>(deviceUrl, HttpEntity(bodyMap))
             val response = getForEntityWithHeader<TuyaAuthResponse>(deviceUrl, bodyMap)
             val authenticationDetails = response.body?.result?:throw Exception("empty body or result")
@@ -89,7 +89,7 @@ class TuyaBodyMap(
 
         val inputData = "$preQualifierString$httpMethod\n$emptyStringHmacSha256\n\n$url"
         val hmacSHA256 = Mac.getInstance("HmacSHA256")
-        val secretKeySpec = SecretKeySpec(tuyaProperties.secret.toByteArray(), "HmacSHA256")
+        val secretKeySpec = SecretKeySpec(tuyaPlatformProperties.secret.toByteArray(), "HmacSHA256")
         hmacSHA256.init(secretKeySpec)
         val hash = hmacSHA256.doFinal(inputData.toByteArray())
         val hashString = hash.joinToString("") { String.format("%02x", it) }

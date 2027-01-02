@@ -21,11 +21,11 @@ logging:
       max-history: 30
 
 home-monitor:
-  tuyalocal:
+  tuyaLocal:
     tinyTuyaCmd: /home/martinschijf/tinytuya/venv/bin/python /home/martinschijf/tinytuya/oneplug.py
   #    plugs: defined_in_secrets
 
-#  tuya:
+#  tuyaPlatform:
 #    clientId: defined_in_secrets
 #    secret: defined_in_secrets
 
