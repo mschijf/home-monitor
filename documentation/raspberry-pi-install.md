@@ -1,6 +1,6 @@
 # Installatie vanaf scratch op SSD
 
-Laatste update: 2026-12-29
+Laatste update: 2027-01-02
 
 De Raspberry Pi 4 draait sinds 2026-12-29 op een SSD (een Samsung 870 EVO 250 GB, aangesloten via een StarTech USB 3.0-naar-2,5" SATA-kabel op een blauwe USB 3.0-poort).
 
@@ -117,6 +117,17 @@ vi ~/.ssh/authorized_keys
 
 Plak de gekopieerde regel en sla het bestand op.
 
+### Op je laptop
+Maak op je latop een verwijzing aan naar de url van de raspberry pi, zodat je daar makkelijk bij kan komen.
+Voeg daartoe een regel toe aan het bestand `/etc/hosts`:
+
+`192.168.178.40  pi`
+
+Vervang uiteraard het ip-adres door het juiste adres dat je eerder op de raspberry pi met `hostname -I` hebt opgehaald.
+
+Nu moet je met `ssh pi` ook bij de raspberry pi kunnen komen.
+
+
 ## VI (for raspberry pi os)
 
 `vi` op Debian werkt niet prettig, dus installeer `vim`:
@@ -190,8 +201,15 @@ sudo chown -R 10001:10001 ~/docker/data/loki        # loki
 Kopieer de Compose-bestanden (inclusief `prometheus.yml` en `config.alloy`) vanaf je laptop:
 
 ```bash
-scp vanuit home-monitor/docker/*.yml 192.168.2.46:~/docker
+scp vanuit home-monitor/docker/*.yml pi:~/docker
 ```
+
+Kopieer ook `.env.example` vanaf je laptop naar die docker container en hernoem het naar `.env`.
+
+```bash
+scp vanuit home-monitor/docker/.env.example pi:~/docker/.env
+```
+Pas vervolgens op de raspberry pi het bestand .env aan en vul de wachtwoorden in. Deze zijn te vinden in 1Password.
 
 Maak het netwerk aan en start de containers:
 
@@ -332,7 +350,7 @@ git clone https://github.com ~/repository/repository-run-scripts
 sudo reboot now
 ```
 
-Controleer met `ping 192.168.2.39` of de Pi weer up is:
+Controleer met `ping pi` of de Pi weer up is:
 
 * SSH werkt nog steeds
 * `date` staat nog steeds goed
