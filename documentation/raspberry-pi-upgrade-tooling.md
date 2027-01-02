@@ -1,4 +1,4 @@
-# Upgraden van Prometheus, Grafana en PostgreSQL
+# Upgraden van Prometheus, Grafana, PostgreSQL, Loki en Alloy
 
 ## Overzicht van de setup
 
@@ -7,10 +7,14 @@
   - Prometheus: `/home/martinschijf/docker/data/prometheus` → `/prometheus` (eigenaar `65534:65534`)
   - Grafana: `/home/martinschijf/docker/data/grafana` → `/var/lib/grafana` (eigenaar `472:472`, met `GF_INSTALL_PLUGINS=yesoreyeram-infinity-datasource`)
   - PostgreSQL: `/home/martinschijf/docker/data/postgres` → `/var/lib/postgresql` (eigenaar `70:70`, data in `/var/lib/postgresql/18/docker`)
+  - Loki: `/home/martinschijf/docker/data/loki` → `/loki` (eigenaar `10001:10001`)
+  - Alloy: `/home/martinschijf/docker/data/alloy` → `/var/lib/alloy/data`
 - **Containernamen:**
   - Prometheus: `docker_prometheus_1`
   - Grafana: `docker_grafana_1`
   - PostgreSQL: `home-monitor`
+  - Loki: `docker_loki_1`
+  - Alloy: `docker_alloy_1`
 - **Java-applicatie `home-monitor` stoppen en starten:**
   - Stoppen: `~/repository/repository-run-scripts/stop.sh home-monitor`
   - Starten: `~/repository/repository-run-scripts/run.sh ms home-monitor`
@@ -21,6 +25,8 @@
 docker exec docker_prometheus_1 prometheus --version
 docker exec docker_grafana_1 grafana server -v
 docker exec home-monitor postgres --version
+docker exec docker_loki_1 loki -version
+docker exec docker_alloy_1 alloy --version
 grep -E 'image:' /home/martinschijf/docker/compose.yml
 ```
 
@@ -90,13 +96,11 @@ In `compose.yml` staat `image: postgres:18-alpine`. Binnen dezelfde major versie
 ```bash
 ~/repository/repository-run-scripts/stop.sh home-monitor
 cd ~/docker
-docker-compose pull <postgres-servicenaam>
-docker-compose up -d --no-deps <postgres-servicenaam>
+docker-compose pull postgres
+docker-compose up -d --no-deps postgres
 docker exec home-monitor postgres --version
 ~/repository/repository-run-scripts/run.sh ms home-monitor
 ```
-
-Vervang `<postgres-servicenaam>` door de sleutelnaam onder `services:` in `compose.yml` (op te vragen met `grep -E '^  [a-zA-Z0-9_-]+:' /home/martinschijf/docker/compose.yml`).
 
 ### B. Major upgrade (zoals `14.x` → `18.x`, via dump & restore)
 
@@ -121,8 +125,8 @@ ls -lh ~/pg_upgrade.sql
 
 ```bash
 cd ~/docker
-docker-compose pull <postgres-servicenaam>
-docker-compose up -d --no-deps <postgres-servicenaam>
+docker-compose pull postgres
+docker-compose up -d --no-deps postgres
 ```
 
 5. Weigert de nieuwe container te starten (status `Restarting (1)`) omdat er nog oude major-versiebestanden in `/home/martinschijf/docker/data/postgres` staan, maak de map dan schoon aan met eigenaar `70:70` en start opnieuw:
@@ -156,14 +160,61 @@ docker exec home-monitor /usr/local/bin/psql -U postgres -c "SHOW data_directory
 ~/repository/repository-run-scripts/run.sh ms home-monitor
 ```
 
-## 4. Oude Docker-images opruimen
+## 4. Loki en Alloy upgraden
 
-Na een upgrade blijven vervangen `latest`-images staan als `<none>` (dangling images). Oude images met een expliciete major-tag (zoals `postgres:14-alpine` na een sprong naar `18-alpine`) haal je gericht weg met `docker rmi`. Draaiende containers en `/home/martinschijf/docker/data/*` blijven daarbij onaangeraakt.
+### A. Loki upgraden
+
+In `compose.yml` staat `image: grafana/loki:3`. Binnen versie `3.x` kan de container direct worden bijgewerkt terwijl de logdata behouden blijft in `/home/martinschijf/docker/data/loki`.
+
+```bash
+cd ~/docker
+docker-compose pull loki
+docker-compose up -d --no-deps loki
+```
+
+Controleer de status, logs en versie (en herstart daarna Alloy zodat de verbinding met Loki direct hersteld is):
+
+```bash
+docker ps --filter name=docker_loki_1
+docker exec docker_loki_1 loki -version
+docker-compose logs --tail=30 loki
+docker-compose restart alloy
+```
+
+*(Let op: bij een toekomstige major upgrade naar `grafana/loki:4` eerst de release notes controleren op eventuele wijzigingen in `local-config.yaml`).*
+
+### B. Alloy upgraden
+
+In `compose.yml` staat een vaste versietag voor Alloy (bijvoorbeeld `image: grafana/alloy:v1.23.0`). De positie-data (welke logregels al verwerkt zijn) staat in `/home/martinschijf/docker/data/alloy`.
+
+1. Pas het versienummer in `/home/martinschijf/docker/compose.yml` aan naar de gewenste nieuwe release (bijvoorbeeld `image: grafana/alloy:v1.24.0`).
+2. Haal de nieuwe image op en vervang de container:
+
+```bash
+cd ~/docker
+docker-compose pull alloy
+docker-compose up -d --no-deps alloy
+```
+
+3. Controleer of de configuratie (`config.alloy`) foutloos wordt ingeladen en of er geen foutmeldingen in de logs staan:
+
+```bash
+docker ps --filter name=docker_alloy_1
+docker exec docker_alloy_1 alloy --version
+docker-compose logs --tail=30 alloy
+```
+
+Controleer daarna in Grafana (via *Explore* → *Loki*) of nieuwe logregels van `home-monitor` nog steeds binnenkomen.
+
+## 5. Oude Docker-images opruimen
+
+Na een upgrade blijven vervangen images staan als `<none>` (dangling images). Oude images met een expliciete versietag (zoals `postgres:14-alpine` of `grafana/alloy:v1.23.0`) haal je gericht weg met `docker rmi`. Draaiende containers en `/home/martinschijf/docker/data/*` blijven daarbij onaangeraakt.
 
 ```bash
 docker images -a
 docker image prune -f
 docker rmi postgres:<oude-versie>-alpine
+docker rmi grafana/alloy:<oude-versie>
 docker system df
 ```
 
